@@ -2,7 +2,7 @@
 \subsection{개념 드리프트와 모니터}
 규제 환경은 시간에 따라 변한다. 이 절은 (i) 어휘 재명명과 범주 구성 이동이 성능을 얼마나 떨어뜨리는지, (ii) 라벨 없이 계산 가능한 모니터가 그 하락을 사전에 탐지하는지, (iii) 재학습이 성능을 얼마나 회복시키는지를 측정한다. 기준 시점인 2024년 7월 코퍼스로 학습한 모델을 8월과 9월 데이터에 적용했다(표~\ref{tab:drift}).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \footnotesize
@@ -24,7 +24,7 @@
 
 모니터의 반응은 서로 달랐다. \textbf{특징 PSI}는 8월에 이미 0.270으로 경보 수준에 도달했고, 9월에는 0.129로 주의 수준으로 내려왔다. 8월 시점에는 성능 하락이 0.10에 그쳤으므로, 특징 PSI는 성능 붕괴보다 한 달 앞서 신호를 주었다. 반면 \textbf{신뢰도 PSI}는 8월에 0.076(안정)으로 반응하지 않다가 9월에 1.619로 급등했는데, 이는 이미 성능이 무너진 뒤다. \textbf{예측 라벨 분포 PSI}는 두 달 모두 안정으로 판정했다. 모델의 출력 분포는 범주 구성 변화에 둔감하게 유지되었기 때문이며, 이는 자기 출력을 감시하는 지표의 순환성을 보여준다.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{fig-concept_drift.png}
 \caption{드리프트 하의 성능 하락과 재학습 회복(월별 macro-F1). 회색 사각형은 9월 데이터로 학습한 상한값이다.}
@@ -33,7 +33,7 @@
 
 \textbf{재학습 회복.} 7--8월 데이터로 재학습하면 9월 성능이 0.688로 회복된다($+0.089$). 9월 데이터로 학습한 상한값 0.851에는 미치지 못하는데, 이는 두 달 치 데이터만으로는 새 용어 체계를 충분히 관찰하지 못하기 때문이다. 운영 관점의 시사점은 분명하다. 재학습 주기는 성능 하락의 크기(여기서는 한 달에 약 0.10)와 모니터의 경보 시점을 함께 보고 정해야 하며, 경보가 울린 뒤 다음 주기에 재학습하는 절차가 필요하다.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{fig-drift_monitors.png}
 \caption{세 가지 라벨 없는 모니터의 PSI(기준: 2024-07). 점선은 주의(0.1), 점선은 경보(0.2) 임계값이다.}
@@ -42,7 +42,7 @@
 
 \textbf{드리프트 강도와 구간화 민감도.} 표~\ref{tab:driftsens}는 주입 강도를 바꾼 결과다. 재명명 비율이 0.3, 0.7, 1.0일 때 성능 하락은 각각 $-0.180$, $-0.295$, $-0.417$로 강도에 비례한다. 같은 표는 PSI 값이 구간 수에 따라 달라진다는 점을 보여준다. 재명명 비율 0.7에서 특징 PSI는 5구간 0.069, 10구간 0.129, 20구간 0.200으로, 같은 데이터가 ``안정''에서 ``경보''까지 이동한다. 따라서 PSI 임계값을 인용할 때는 구간 수와 기준 분포를 함께 명시해야 하며, 이 논문은 10구간을 기본값으로 고정했다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -70,7 +70,7 @@
 
 공개 구현의 감사기는 문장 길이와 근거 구간 존재 여부만 본다. 평가 분할 301건에서 생성된 602개 문장은 모두 ``통과''로 판정되었다. 이 판정이 실제 오류를 잡는지 확인하기 위해 세 가지 오류를 주입했다(표~\ref{tab:auditcontrol}). 결과는 1/3 탐지다. 근거가 아예 없는 문장은 잡아내지만, 근거와 모순되는 수치나 의미적으로 거짓인 짧은 문장은 통과시킨다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -89,7 +89,7 @@
 
 이 결과는 감사 절차의 필요조건을 보여준다. 길이·존재 기반 규칙은 형식적 정렬만 보장하며, 사실성을 보장하려면 의미 동치 판정(NLI)과 수치·날짜 대조가 필수다. 표~\ref{tab:error-matrix}는 이 요구사항을 오류 유형별 완화 전략으로 정리한다. \S\ref{sec:limitations}에서 이들을 구현 요구사항(P1)으로 분리한다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \caption{사실성 감사의 오류 유형과 요구되는 완화 전략.}
@@ -114,7 +114,7 @@
 \subsection{Concept Drift and Monitors}
 Regulatory environments change over time. This section measures (i) how much vocabulary re-terming and class-mix shift degrade performance, (ii) whether label-free monitors detect the degradation in advance, and (iii) how much retraining recovers. A model trained on the July 2024 corpus was applied to August and September data (Table~\ref{tab:drift}).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \footnotesize
@@ -136,7 +136,7 @@ Performance falls from 0.893 to 0.598 ($-0.295$ in September). The drop combines
 
 The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (alarm) in August, when the performance loss was only 0.10, and returned to 0.129 (alert) in September; it therefore gave its warning a month before the collapse. \textbf{Confidence PSI} stayed at 0.076 (stable) in August and jumped to 1.619 in September, that is, after performance had already fallen. \textbf{Predicted-label-share PSI} declared both months stable: the model's output distribution remained insensitive to the changing class mix, which exposes the circularity of monitoring a model through its own outputs.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{fig-concept_drift.png}
 \caption{Performance under drift and recovery after retraining (monthly macro-F1). The grey square marks the in-domain ceiling obtained by training on September data.}
@@ -145,7 +145,7 @@ The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (al
 
 \textbf{Recovery by retraining.} Retraining on July and August restores September performance to 0.688 ($+0.089$), short of the 0.851 in-domain ceiling, because two months of data do not yet expose the new vocabulary fully. The operational implication is concrete: the retraining cadence should be set from the size of the monthly loss (about 0.10 here) together with the alarm timing of the monitors, and the procedure should retrain at the first cycle after an alarm rather than on a fixed calendar.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{fig-drift_monitors.png}
 \caption{PSI of the three label-free monitors against the 2024-07 reference. The dashed and dotted lines mark the alert (0.1) and alarm (0.2) thresholds.}
@@ -154,7 +154,7 @@ The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (al
 
 \textbf{Drift strength and binning sensitivity.} Table~\ref{tab:driftsens} varies the injected strength. Re-terming rates of 0.3, 0.7 and 1.0 produce losses of $-0.180$, $-0.295$ and $-0.417$, proportional to the injection. The same table shows that the PSI value depends on the number of bins: at a re-terming rate of 0.7, feature PSI is 0.069 with 5 bins, 0.129 with 10 and 0.200 with 20, so identical data move from ``stable'' to ``alarm''. Any PSI threshold must therefore be quoted together with its binning and reference distribution; this paper fixes 10 bins as the default.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -181,7 +181,7 @@ where $\hat{p}_b$ and $\hat{q}_b$ are the bin ratios at the reference and curren
 
 The audit implementation shipped in the repository inspects only sentence length and the presence of an evidence span. On the 301 test documents it produced 602 sentences, all judged ``ok''. To test whether that verdict detects real errors, three faults were injected (Table~\ref{tab:auditcontrol}); one of the three is caught. A sentence with no evidence at all is flagged, while a numeric contradiction and a short semantic falsehood pass.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -200,7 +200,7 @@ Semantic falsehood (short false claim) & ok & no \\
 
 The result states a requirement rather than a result: length- and presence-based rules guarantee only formal alignment, and factuality requires semantic equivalence checking plus numeric and date comparison. Table~\ref{tab:error-matrix} turns this requirement into mitigation rules per error type, and Section~\ref{sec:limitations} lists their implementation as a priority.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}

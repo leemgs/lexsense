@@ -11,7 +11,7 @@
 
 \textbf{드리프트 주입.} 3개월(2024-07, 08, 09)에 걸쳐 두 가지 변화를 넣는다. 첫째, 범주별 어휘의 재명명이다. 3개월 차 문서의 일정 비율(기본 0.7)이 같은 범주를 새로운 용어로 표현한다(예: ``감사 조항'' → ``모델 에스크로''). 둘째, 범주 구성의 이동이다. 소송 문서의 비중이 10\%에서 36\%로 증가하고 거버넌스·계약 문서의 비중이 감소한다(표~\ref{tab:composition}). 두 변화는 모두 라벨 없이 관측 가능한 형태로 주입되므로, 모니터가 이를 탐지하는지 정량적으로 평가할 수 있다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lcccc}
@@ -37,7 +37,7 @@
 \subsection{결과}\label{sec:evaluation-results}
 표~\ref{tab:ladder}는 난이도 사다리의 결과다. 라벨 명시도가 낮아질수록 성능이 단조 감소하며(0.984 → 0.830 → 0.683), 5개 시드 반복에서도 같은 순서가 유지된다(0.969±0.010, 0.852±0.023, 0.688±0.025). medium 조건의 macro-F1 부트스트랩 95\% 구간은 [0.773, 0.882]이다. 반면 저자원 스트레스 문서는 세 난이도 모두 우연 수준(0.180--0.229)에 머문다. 어휘 기반 기준선은 학습 중 보지 못한 문자 체계로 전이되지 않는다는 뜻이며, 이는 다국어 인코더가 필요한 지점을 정확히 보여준다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lcccc}
@@ -53,7 +53,7 @@ hard   & 0.55 & 0.683 & 0.674 & 0.688 $\pm$ 0.025 \\
 \label{tab:ladder}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{fig-difficulty.png}
   \caption{라벨 명시도 사다리에 따른 macro-F1. 핵심 언어는 단조 감소하지만, 저자원 스트레스 언어는 어느 난이도에서도 우연 수준에 머문다.}
@@ -62,7 +62,7 @@ hard   & 0.55 & 0.683 & 0.674 & 0.688 $\pm$ 0.025 \\
 
 표~\ref{tab:perclass}는 medium 조건의 범주별 성능을, 표~\ref{tab:perlang}은 언어별 성능을 보여준다. 거버넌스 범주는 재현율이 0.983으로 높고 정밀도가 0.670으로 낮다. 다른 범주의 문서가 거버넌스로 흡수되는 현상이며, 근거 문장이 없는 문서에서 시스템이 다수 범주로 기울기 때문이다. 소송 범주는 정밀도 1.000, 재현율 0.868로 가장 안정적이다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lccc}
@@ -79,7 +79,7 @@ Asset      & 0.962 & 0.658 & 0.781 \\
 \label{tab:perclass}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lccc}
@@ -100,7 +100,7 @@ Vietnamese & 40 & 0.242 & 스트레스 \\
 
 \textbf{오류 분석.} 표~\ref{tab:error}는 범주를 표시한 문서와 그렇지 않은 문서를 분리한 결과다. 표시된 문서는 정확도 1.000(133건)으로 완전히 분류되지만, 표시되지 않은 문서는 0.333(48건)에 그친다. 즉 이 파이프라인의 성능 상한은 모델 용량이 아니라 문서의 명시도가 결정한다. 오분류는 소수 범주에서 거버넌스로 집중되며(contract→governance 12건, asset→governance 12건), 이는 교란 문장과 범주 사전 분포가 만드는 편향이다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{p{4.0cm}p{1.7cm}p{2.2cm}p{2.4cm}}
@@ -117,7 +117,7 @@ Vietnamese & 40 & 0.242 & 스트레스 \\
 
 \textbf{표현·분류기 민감도.} 표~\ref{tab:ablation}은 특징과 분류기를 바꾼 결과다. 모든 변형이 0.821--0.848 범위에 있어 차이가 0.03 이내다. 표현을 개선해도 성능이 오르지 않는다는 사실은 \S\ref{sec:evaluation-results}의 오류 분석과 일관된다. 병목은 표현이 아니라 문서의 명시도다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lc}
@@ -152,7 +152,7 @@ An input document $d$ carries a title, a body, a jurisdiction, a language, a tim
 
 \textbf{Injected drift.} Two changes are introduced over three months (2024-07, 08, 09). First, class vocabulary is re-termed: a share of month-3 documents (0.7 by default) express the same category with new vocabulary (for example, ``audit clause'' becomes ``model escrow''). Second, the class mix shifts: litigation rises from 10\% to 36\% of documents while governance and contract notices shrink (Table~\ref{tab:composition}). Both changes are observable without labels being available, which is what allows the monitors to be scored.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lcccc}
@@ -178,7 +178,7 @@ The reference implementation is a TF-IDF (word 1--2gram) and logistic-regression
 \subsection{Results}\label{sec:evaluation-results}
 Table~\ref{tab:ladder} reports the ladder. Performance decreases monotonically as label salience falls (0.984, 0.830, 0.683), and the ordering survives a five-seed repetition (0.969 $\pm$ 0.010, 0.852 $\pm$ 0.023, 0.688 $\pm$ 0.025). The bootstrap 95\% interval of macro-F1 at medium is [0.773, 0.882]. Low-resource stress documents, in contrast, stay at chance level across all three difficulties (0.180--0.229): a lexical baseline does not transfer to writing systems it never saw, which marks the point at which a multilingual encoder becomes necessary.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lcccc}
@@ -194,7 +194,7 @@ hard   & 0.55 & 0.683 & 0.674 & 0.688 $\pm$ 0.025 \\
 \label{tab:ladder}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{fig-difficulty.png}
   \caption{Macro-F1 along the label-salience ladder. Core languages decrease monotonically, whereas low-resource stress languages remain at chance level at every difficulty.}
@@ -203,7 +203,7 @@ hard   & 0.55 & 0.683 & 0.674 & 0.688 $\pm$ 0.025 \\
 
 Table~\ref{tab:perclass} reports per-category performance at medium and Table~\ref{tab:perlang} per language. Governance has high recall (0.983) but low precision (0.670): documents of other categories are absorbed into it, because unsignposted documents push the system towards the majority category. Litigation is the most stable category (precision 1.000, recall 0.868).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lccc}
@@ -220,7 +220,7 @@ Asset      & 0.962 & 0.658 & 0.781 \\
 \label{tab:perclass}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lccc}
@@ -241,7 +241,7 @@ Vietnamese & 40 & 0.242 & stress \\
 
 \textbf{Error analysis.} Table~\ref{tab:error} separates documents that signpost their category from those that do not. Signposted documents are classified perfectly (accuracy 1.000, $n{=}133$), whereas unsignposted ones reach only 0.333 ($n{=}48$). The ceiling of this pipeline is therefore set by document salience rather than by model capacity. Errors concentrate from minority categories into governance (contract$\rightarrow$governance, 12 items; asset$\rightarrow$governance, 12 items), a bias created by the distractor sentences and the class prior.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{p{4.0cm}p{1.7cm}p{2.2cm}p{2.4cm}}
@@ -258,7 +258,7 @@ Category not signposted & 48 & 0.333 & 0.129 \\
 
 \textbf{Sensitivity to representation and classifier.} Table~\ref{tab:ablation} varies features and classifier. All variants fall between 0.821 and 0.848, a spread of less than 0.03. Improving the representation does not improve performance, which is consistent with the error analysis: the bottleneck is document salience, not the representation.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{lc}

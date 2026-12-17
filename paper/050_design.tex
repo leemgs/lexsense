@@ -1,5 +1,5 @@
 \ifthenelse{\equal{\lang}{ko}}{%
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{fig-system_architecture.pdf}
   \caption{\textbf{LexSense 시스템 아키텍처.} 탐지, 수집, 분석, 보고, 시각화의 다섯 모듈이 하나의 파이프라인을 이루며, 각 모듈은 독립적으로 교체 가능하다.}
@@ -24,7 +24,7 @@
 \subsection{설계 기술과 공개 구현의 범위}
 설계와 공개 코드는 동일하지 않다. 리뷰어와 재사용자가 혼동하지 않도록 표~\ref{tab:modules}에 모듈별 구현 범위를 명시한다. 공개 저장소에는 분석 모듈의 어휘 기반 기준선, 보고 모듈의 구조화 출력과 길이 기반 감사 스텁, 벤치마크 생성기, 단위 테스트가 포함된다. 반면 운영 환경의 분산 크롤러, LLM 호출부, 대시보드는 조직 내부 배포에 속하므로 공개 범위에서 제외하며, 본 논문은 이들에 대한 성능을 주장하지 않는다.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -53,7 +53,7 @@
 
 }{%
 
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{fig-system_architecture.pdf}
   \caption{\textbf{LexSense system architecture.} Five modules---detection, collection, analysis, reporting and visualisation---form one pipeline in which each module can be replaced independently.}
@@ -78,7 +78,7 @@ Figure~\ref{fig:architecture} shows the role of the five modules.
 \subsection{What the Design Describes versus What the Release Implements}
 The design and the public code are not the same thing. To prevent reviewers and re-users from conflating them, Table~\ref{tab:modules} states the implementation status of each module. The repository contains the lexical analysis baseline, the structured reporter and the length-based audit stub, the benchmark generator, and unit tests. The production crawlers, the language-model calls and the dashboard belong to an internal deployment, are outside the release, and no performance claim about them is made here.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}

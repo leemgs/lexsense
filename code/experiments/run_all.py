@@ -507,7 +507,6 @@ def make_figures(results, paper_dir: Path):
     ax.set_xticks(x, [f"{d}\n(salience {s:.2f})" for d, s in zip(diffs, salience)])
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("macro-F1 (test)")
-    ax.set_title("Macro-F1 along the label-salience ladder")
     ax.legend(frameon=False, fontsize=8)
     ax.grid(axis="y", alpha=0.3)
     for xi, v in zip(x - 0.18, main_f1):
@@ -532,7 +531,6 @@ def make_figures(results, paper_dir: Path):
                color="#7a7a7a", label="in-domain ceiling (trained on 2024-09)")
     ax.set_xticks(xs, [f"2024-{m}" for m in months])
     ax.set_ylabel("macro-F1")
-    ax.set_title("Drift: degradation and recovery")
     ax.grid(axis="y", alpha=0.3)
     ax.legend(frameon=False, fontsize=7, loc="lower left")
     for xi, v in zip(xs, f1s):
@@ -556,7 +554,6 @@ def make_figures(results, paper_dir: Path):
     ax.text(len(rows) - 0.5, PSI_ALERT + 0.005, "alert (0.1)", fontsize=7, color="#7a7a7a", ha="right")
     ax.set_xticks(xs, [f"2024-{m}" for m in months])
     ax.set_ylabel("PSI vs. reference month")
-    ax.set_title("Label-free drift monitors (reference: 2024-07)")
     ax.legend(frameon=False, fontsize=7)
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
