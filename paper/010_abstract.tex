@@ -1,30 +1,21 @@
 \ifthenelse{\equal{\lang}{ko}}{%
 \begin{abstract}
-법률, 규제, 정부 정보에 대한 접근은 복잡한 전문 용어, 파편화된 출처,
-그리고 언어 장벽으로 인해 비전문가와 다국어 공동체에게 여전히 어려운 과제이다.
-본 논문은 다양한 관할권과 언어에 걸쳐 거버넌스 관련 정보를
-수집·분류·분석·요약하도록 설계된 다국어 AI 프레임워크인 \textbf{LexSense}를 제안한다.
-본 프레임워크는 자동 변화 탐지, 다국어 자연어 처리, 개념 드리프트(concept drift) 모니터링,
-근거 기반(evidence-grounded) 분석, 그리고 대규모 언어 모델(LLM) 기반 보고를 통합한다.
-또한 근거 주석이 포함된 1,200건의 거버넌스·계약·소송·자산 관련 레코드로 구성된
-다국어 벤치마크 \textbf{GovSense-1k}를 함께 공개한다.
-시스템은 영어, 한국어, 프랑스어를 대상으로 평가되었으며,
-스페인어, 아랍어, 베트남어에 대한 추가적인 스트레스 테스트도 수행하였다.
-실험 결과는 다국어·근거 기반 AI가 공공 정보에 대한 언어적·기술적 장벽을 낮추어,
-법률 및 정부 지식에 대한 보다 포용적인 접근을 지원할 수 있는 잠재력을 보여준다.
-아울러 책임 있는 배포를 위한 사실성(factuality), 투명성, 인간 감독(human oversight) 요구사항도 논의한다.
+시민, 소상공인, 다국어 공동체는 용어·출처·언어가 파편화된 법률·정부 정보에 접근하는 데 여전히 어려움을 겪는다.
+본 논문은 변화 탐지, 분류, 근거 연결, 감사 가능한 보고 경로를 결합한 모듈형 프레임워크 \textbf{LexSense}와,
+그 참조 구현 및 재현 가능한 진단용 벤치마크 \textbf{GovSense-1k v2}를 제시한다.
+이 벤치마크는 문서가 스스로 범주를 표시하는 비율(라벨 명시도)의 사다리와 3개월 드리프트 체제를 통해
+자신의 난이도를 선언한다. 영어·한국어·프랑스어 합성 문서 1,200건과 저자원 스트레스 문서 120건에서
+어휘 기반 기준선의 macro-F1은 사다리에 따라 0.98, 0.85, 0.69였으며, 범주를 표시하지 않은 문서는 정확도 0.33에 그쳤다.
+드리프트 상황에서 macro-F1은 0.89에서 0.60으로 하락하고 재학습 후 0.69로 회복되었으며,
+입력 측 PSI는 출력 측 모니터보다 한 달 먼저 경보를 발생시켰다. 길이 기반 사실성 감사는 주입된 오류 3건 중 1건만 탐지하였다.
+이를 바탕으로 포용적이고 감사 가능한 정보 접근이 지향할 지점을 논의한다.
 \end{abstract}
 
-
-
-%\textbf{Keywords:}: 다국어 AI, 법률·정부 정보 접근성, 대규모 언어 모델(LLM), 근거 기반 자연어 처리, 포용적 공공 서비스
-
+% \keywords{다국어 정보 접근, 법률·정부 정보 시스템, AI 거버넌스, 개념 드리프트 모니터링, 재현성}
 
 }{%
 % -------------------- English Version --------------------
-\abstract{Access to legal, regulatory, and government information remains challenging for non-experts and multilingual communities because of complex terminology, fragmented sources, and language barriers. This paper presents \textbf{LexSense}, a multilingual AI framework designed to collect, classify, analyze, and summarize governance-related information across different jurisdictions and languages. The framework integrates automated change detection, multilingual natural language processing, concept-drift monitoring, evidence-grounded analysis, and large language model-based reporting. We also introduce \textbf{GovSense-1k}, a multilingual benchmark comprising 1,200 governance, contract, lawsuit, and asset-related records with evidence annotations. The system is evaluated across English, Korean, and French, with additional stress tests involving Spanish, Arabic, and Vietnamese. The results demonstrate the potential of multilingual and evidence-grounded AI to reduce linguistic and technical barriers to public information, thereby supporting more inclusive access to legal and governmental knowledge. We also discuss factuality, transparency, and human oversight requirements for responsible deployment.
-}
+\abstract{Citizens, small firms and multilingual communities struggle to reach legal and government information whose terminology, sources and languages are fragmented. We present LexSense, a modular framework that collects, classifies and summarises governance documents with change detection, evidence linking and an auditable reporting path, and release a reference implementation with GovSense-1k v2, a reproducible diagnostic benchmark that declares its own difficulty through a label-salience ladder and a three-month drift regime. On 1,200 synthetic English, Korean and French documents plus 120 low-resource stress documents, a lexical baseline reaches macro-F1 0.98, 0.85 and 0.69 along the ladder; unsignposted documents are classified at 0.33 accuracy. Under drift, macro-F1 falls from 0.89 to 0.60 and recovers to 0.69 after retraining; input-side PSI alarms a month before output-side monitors. A length-based factuality audit catches one of three injected errors. We discuss implications for inclusive, auditable information access.}
 
-
-\keywords{Multilingual AI, Legal and Government Information Access, Large Language Models (LLMs), Evidence-Grounded NLP, Inclusive Public Services}
+\keywords{Multilingual information access, Legal and government information systems, AI governance, Concept drift monitoring, Benchmark reproducibility}
 }

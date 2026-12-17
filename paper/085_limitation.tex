@@ -1,42 +1,32 @@
 \ifthenelse{\equal{\lang}{ko}}{%
-우리의 결과는 자동화된 규제 감지의 가능성을 보여주지만, 여전히 몇 가지 한계가 남아 있다. 
-~\\
-\textbf{언어 커버리지:} 현재 평가는 영어, 한국어, 프랑스어에 한정되어 있으며, 
-저자원 언어 확장을 위해서는 추가 데이터와 다국어 적응이 필요하다. 
-스페인어, 아랍어, 베트남어에 대한 예비 실험에서는 제로샷 성능이 0.71 macro-F1이었으나, 
-200개의 소수샷 예제를 활용할 경우 0.84로 향상되었다. 
-이는 본 분류체계와 파이프라인이 최소한의 감독으로도 글로벌 적응이 가능함을 시사한다.  
-~\\
-\textbf{개념 드리프트:} 법률 및 정책 환경의 변화는 시간이 지남에 따라 정확도를 감소시킬 수 있다. 
-3개월 롤링 평가에서 F1=0.89에서 0.74로 하락했으나, 
-월별 경량 재학습(3 에폭, 5천 샘플)을 통해 0.88로 회복되었다. 
-향후 연구에서는 자동 드리프트 탐지 및 연속 학습을 통해 지속적인 강건성을 확보할 것이다.  
-\textbf{인간 참여 확장성:} 분석가 피드백은 정확도를 향상시키지만 법률 전문가 의존성이 크므로, 
-소규모 조직을 위해서는 경량화된 프로토콜이 필요하다.  
-\textbf{배포 비용:} QLoRA는 연산 자원 소모를 줄이지만, 
-대규모 활용 시 GDPR 환경에서 비용 및 프라이버시 문제가 여전히 존재한다. 
-~\\
-\textbf{방법론적 혁신(Methodological Innovation):} 
-본 연구는 기존 LLM 및 NLP 기법을 성공적으로 통합하여 규제 모니터링 프레임워크를 구축하였으나, 
-향후 연구에서는 \textit{알고리즘적 독창성}을 강화할 필요가 있다. 
-예를 들어, 규제 문서에 특화된 새로운 프롬프트 엔지니어링 기법을 개발하거나, 
-거버넌스 과제에 최적화된 경량 모델 아키텍처를 설계하는 방법이 있다. 
-또한 인간 전문가 피드백(RLHF 유사 메커니즘)의 정량적 효과를 측정하는 통제 실험을 포함한다면, 
-제안된 파이프라인의 효과성과 신뢰성에 대한 더 강력한 경험적 근거를 제시할 수 있을 것이다. 
-이러한 방법론적 혁신은 LexSense를 고도로 실용적인 시스템에서, 
-학술적으로도 독창성이 높은 기여로 발전시킬 것이다. 
+본 연구의 한계는 데이터, 방법, 평가, 인간 요인 네 범주로 정리된다. 각 항목은 회피해야 할 약점이 아니라 후속 연구가 채워야 할 요구사항이며, 저장소의 \texttt{paper/REVIEWER\_ACCEPT\_TODO.md}에 우선순위(P0/P1/P2)로 분리해 두었다.
 
-종합적으로, 이러한 한계와 확장은 전 세계적 규모의 포용적 정보 접근으로 나아가는 경로를 제시하며, 
-효율성, 강건성, 그리고 공정성·투명성·프라이버시 원칙과의 정렬을 보장한다.
+\textbf{데이터.} 코퍼스는 합성이며 템플릿 수준의 문장으로 구성된다. 실제 법령·공지·계약의 문체, 길이, 중의성 분포를 재현하지 못하므로 본 논문의 수치는 실데이터 성능이 아니다. 실데이터 평가에는 (i) 두 명 이상의 주석자가 독립적으로 범주를 부여한 코퍼스와 주석자 간 일치도, (ii) 관할권별 문서 확보, (iii) 근거 구간의 전문가 검증이 필요하다. 이는 P0 요구사항이다.
+
+\textbf{방법.} 참조 구현은 어휘 기반 기준선이며, 다국어 인코더나 LLM 기반 근거 요약을 평가하지 않았다. 따라서 ``LLM이 성능을 얼마나 올리는가''라는 질문에는 답하지 않는다. 또한 하이퍼파라미터 탐색, 다중 레이블 범주, 문서 수준 검색 지표(recall@k 등)도 다루지 않았다. 인코더·LLM 경로의 평가는 P1 요구사항이며, 그때는 사실성 지표(근거 정렬률, NLI 기반 함의 판정)를 함께 보고해야 한다.
+
+\textbf{드리프트 모니터링.} 주입한 드리프트는 어휘 재명명과 범주 구성 이동의 두 성분이다. 실제 규제 환경의 변화는 이보다 다양하며(신규 범주, 관할권 이전, 문서 형식 변경), 본 논문은 PSI를 특징 공간 1주성분에 적용하는 단순한 방식을 썼다. 커널 2-표본 검정이나 특징별 검정, 레이블 이동 추정기와의 비교는 후속 과제다 \citep{gretton2012mmd, massey1951ks}. 또한 PSI 임계값의 구간 의존성을 확인했으므로, 임계값을 운영 규칙으로 삼을 때는 구간과 기준 분포를 함께 고정해야 한다.
+
+\textbf{감사와 인간 요인.} 감사기는 길이·근거 존재 기반 스텁이며, 주입 오류 3건 중 1건만 탐지했다. 의미 동치 판정과 수치·날짜 대조를 구현해야 하며, 이는 P1이다. 사용자 연구를 수행하지 않았으므로 비전문가의 이해도·신뢰·업무 시간에 대한 주장은 하지 않는다. 법률 지원 실무자와 다국어 공동체 구성원을 대상으로 한 통제된 사용자 연구가 필요하다(P1).
+
+\textbf{시스템과 비용.} 지연 측정은 소규모 코퍼스와 단일 환경에서 수행되었고, 크롤링·LLM 호출·저장 비용은 포함하지 않았다. 운영 규모에서의 처리량과 비용, 그리고 관할권 확장 시 유지보수 비용은 별도 측정이 필요하다(P2).
+
+\textbf{후속 연구 방향.} 위 요구사항을 순서대로 채우면 다음 연구가 가능하다. (1) 실제 주석 코퍼스에서 동일 프로토콜을 반복해, 본 논문이 제시한 사다리와 드리프트 체제가 실데이터에서도 유효한 진단 축인지 검증한다. (2) 인코더·LLM 기반 요약을 같은 조건에서 비교하고, 사실성 지표를 함께 보고한다. (3) 모니터의 조기 경보 성능을 실제 운영 로그로 평가한다. (4) 비전문가 접근성(이해도, 소요 시간)을 사용자 연구로 측정한다. 이 네 단계는 각각 독립적으로 수행 가능하며, 본 논문의 아티팩트와 프로토콜을 공통 기반으로 사용할 수 있다.
+
 
 
 }{%
+The limitations fall into four groups: data, method, evaluation and human factors. Each is a requirement for follow-up work rather than a weakness to be concealed, and they are separated by priority (P0/P1/P2) in \texttt{paper/REVIEWER\_ACCEPT\_TODO.md} in the repository.
 
-While our results demonstrate the promise of automated regulatory sensing, several limitations remain. 
-~\\
-\textbf{Language coverage:} current evaluation is limited to English, Korean, and French; extending to low-resource languages requires additional data and multilingual adaptation. Preliminary experiments on Spanish, Arabic, and Vietnamese showed zero-shot performance of 0.71 macro-F1, which improved to 0.84 with 200 few-shot examples, indicating that our taxonomy and pipeline can adapt globally with minimal supervision.
-~\\
-\textbf{Concept drift:} evolving legal and policy landscapes may reduce accuracy over time. In a three-month rolling evaluation, performance dropped from F1=0.89 to 0.74, but lightweight monthly retraining (3 epochs, 5k samples) restored it to 0.88. Future work will explore automated drift detection and continual learning for sustainable robustness. Human-in-the-loop scalability: analyst feedback improves accuracy but depends on legal experts, so lightweight protocols are needed for smaller organizations. Deployment costs: although QLoRA reduces compute demands, large-scale use still faces cost and privacy challenges under GDPR. 
-~\\
-\textbf{Methodological Innovation:} While this work successfully integrates existing LLM and NLP techniques into a unified regulatory monitoring framework, future research should aim to strengthen its \textit{algorithmic originality}. For example, developing novel prompt engineering strategies tailored to regulatory documents or designing lightweight model architectures specialized for governance tasks could go beyond the current integration-based approach. Moreover, including controlled experiments that quantitatively measure the impact of human expert feedback (RLHF-style mechanisms) would provide stronger empirical evidence of the effectiveness and reliability of the proposed pipeline. Such methodological innovations would further elevate LexSense from a highly practical system to a contribution of the highest academic originality. Together, these limitations and extensions illustrate a path toward inclusive access to legal and government information at global scale, ensuring efficiency, robustness, and alignment with fairness, transparency, and privacy principles. 
+\textbf{Data.} The corpus is synthetic and consists of templated sentences. It does not reproduce the style, length or ambiguity distribution of real statutes, notices and contracts, so the numbers here are not real-world performance. Evaluation on real data requires (i) a corpus annotated independently by at least two annotators together with an inter-annotator agreement statistic, (ii) documents from each jurisdiction, and (iii) expert verification of evidence spans. This is a P0 requirement.
+
+\textbf{Method.} The reference implementation is a lexical baseline; neither a multilingual encoder nor LLM-based grounded summarisation is evaluated here. The paper therefore does not answer how much a language model would add. Hyperparameter search, multi-label categories and document-level retrieval metrics (such as recall@k) are also out of scope. Evaluating the encoder and LLM path is a P1 requirement, and it must report factuality measures (evidence-alignment rate, NLI-based entailment verdicts) alongside accuracy.
+
+\textbf{Drift monitoring.} The injected drift has two components, vocabulary re-terming and class-mix shift. Change in real regulatory environments is more varied (new categories, jurisdictional migration, format changes), and this paper applies PSI to a single principal component. Comparison with kernel two-sample tests, per-feature tests and label-shift estimators is left to future work \citep{gretton2012mmd, massey1951ks}. Because the bin dependence of the PSI threshold was demonstrated, an operational rule must fix both the binning and the reference distribution.
+
+\textbf{Audit and human factors.} The audit is a length-and-presence stub that detected one of three injected faults. Semantic equivalence checking and numeric/date comparison remain to be implemented (P1). No user study was conducted, so no claim is made about comprehension, trust or task time among non-experts; a controlled study with legal-aid practitioners and multilingual community members is needed (P1).
+
+\textbf{Systems and cost.} Latency was measured on a small corpus in a single environment and excludes crawling, language-model calls and storage. Throughput and cost at operational scale, and the maintenance cost of extending jurisdictions, require separate measurement (P2).
+
+\textbf{Research agenda.} Filling these requirements in order enables four studies. (1) Repeat the same protocol on an annotated real corpus to test whether the salience ladder and drift regime proposed here remain valid diagnostic axes on real data. (2) Compare encoder and LLM-based summarisation under identical conditions, reporting factuality measures with accuracy. (3) Evaluate the early-warning performance of the monitors against operational logs. (4) Measure non-expert access (comprehension, time on task) in a user study. Each step is independent, and all can build on the artefacts and protocol released with this paper.
 }

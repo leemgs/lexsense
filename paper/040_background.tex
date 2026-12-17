@@ -2,7 +2,7 @@
 본 장에서는 법률·정부 정보 접근을 위한 기존 접근 방식을 검토하고, 그 한계를 강조하며, 다국어 NLP/LLM의 발전을 정리하고, \textbf{포용적 접근(inclusive access)}을 위한 다국어 AI 프레임워크의 필요성을 명확히 한다.
 
 \subsection{공공 법률·정부 정보 접근 방식}
-공공 법률 및 정부 정보에 대한 접근은 오랫동안 정보 격차의 원천이었다. \textbf{키워드 기반 검색과 정적 포털} (예: 정부 웹사이트, RSS)은 배포가 쉽지만 표면적 일치에 의존하여 불필요한 잡음을 발생시키거나 미묘한 의미를 놓치기 쉽다 \cite{zhong2020legalai}. \textbf{수작업 번역 및 상담}은 정확한 맥락을 제공하지만 느리고 비용이 많이 들며 확장성이 부족하다 \cite{aletras2016echr}. \textbf{정보 검색 데이터베이스} (예: 법령·판례 검색 시스템)는 방대한 자료를 통합하지만 다국어 지원이 제한적이고, 비전문가가 이해하기 어려운 형식으로 결과를 제공한다 \cite{niklaus2023multilegal}.
+공공 법률 및 정부 정보에 대한 접근은 오랫동안 정보 격차의 원천이었다. \textbf{키워드 기반 검색과 정적 포털} (예: 정부 웹사이트, RSS)은 배포가 쉽지만 표면적 일치에 의존하여 불필요한 잡음을 발생시키거나 미묘한 의미를 놓치기 쉽다 \citep{zhong2020legalai}. \textbf{수작업 번역 및 상담}은 정확한 맥락을 제공하지만 느리고 비용이 많이 들며 확장성이 부족하다 \citep{aletras2016echr}. \textbf{정보 검색 데이터베이스} (예: 법령·판례 검색 시스템)는 방대한 자료를 통합하지만 다국어 지원이 제한적이고, 비전문가가 이해하기 어려운 형식으로 결과를 제공한다 \citep{niklaus2023multilegal}.
 
 \begin{table}[h]
 \centering
@@ -20,13 +20,16 @@
 \end{table}
 
 \subsection{법률·정책 텍스트를 위한 다국어 NLP와 LLM}
-초기 연구들은 규칙 기반 조항 추출, 계약 분석, 법률 검색에 NLP를 적용하였다 \cite{chalkidis2020legalbert}. Transformer 기반 다국어 인코더(mBERT, XLM-R, mT5)의 등장은 언어 간 전이(cross-lingual transfer)를 통해 저자원 언어에서도 강건한 표현 학습을 가능케 하였다 \cite{devlin2019bert, conneau2020xlmr, xue2021mt5}. 최근 GPT-4, LLaMA-2와 같은 대규모 언어 모델(LLMs)은 강력한 의미 추론과 요약, 그리고 다국어 이해 능력을 보여준다 \cite{openai2023gpt4, touvron2023llama2}. 그러나 이러한 능력을 \emph{시민 대면(citizen-facing) 정보 접근}에 통합한 프레임워크는 여전히 드물다. LexGLUE, LegalBench, CUAD와 같은 벤치마크는 법률 NLP 과제를 표준화하였으나 \cite{chalkidis2022lexglue, guha2023legalbench, hendrycks2021cuad}, 대부분 영어 중심이며 다국어 포용성을 충분히 다루지 않는다.
+초기 연구들은 규칙 기반 조항 추출, 계약 분석, 법률 검색에 NLP를 적용하였다 \citep{chalkidis2020legalbert}. Transformer 기반 다국어 인코더(mBERT, XLM-R, mT5)의 등장은 언어 간 전이(cross-lingual transfer)를 통해 저자원 언어에서도 강건한 표현 학습을 가능케 하였다 \citep{devlin2019bert, conneau2020xlmr, xue2021mt5}. 최근 GPT-4, LLaMA-2와 같은 대규모 언어 모델(LLMs)은 강력한 의미 추론과 요약, 그리고 다국어 이해 능력을 보여준다 \citep{openai2023gpt4, touvron2023llama2}. 그러나 이러한 능력을 \emph{시민 대면(citizen-facing) 정보 접근}에 통합한 프레임워크는 여전히 드물다. LexGLUE, LegalBench, CUAD와 같은 벤치마크는 법률 NLP 과제를 표준화하였으나 \citep{chalkidis2022lexglue, guha2023legalbench, hendrycks2021cuad}, 대부분 영어 중심이며 다국어 포용성을 충분히 다루지 않는다.
 
 \subsection{근거 기반 생성과 책임 있는 AI}
-병행 연구에서는 사실성(factuality)과 투명성을 강조한다. 검색 증강 생성(RAG)은 외부 근거에 기반하여 생성의 신뢰성을 높이며 \cite{lewis2020rag}, 요약의 충실성(faithfulness)과 환각(hallucination) 탐지에 관한 연구는 LLM 출력의 사실 검증 필요성을 부각한다 \cite{maynez2020faithfulness, ji2023hallucination}. 동시에 Model Cards, 언어 모델의 사회적 위험 분류 등은 배포 시 해석 가능성과 윤리의 중요성을 강조한다 \cite{mitchell2021modelcards, bender2021stochastic, weidinger2021taxonomy}. 그러나 대부분은 시민 대면 접근성 시스템에 내재화되지 않았다.
+병행 연구에서는 사실성(factuality)과 투명성을 강조한다. 검색 증강 생성(RAG)은 외부 근거에 기반하여 생성의 신뢰성을 높이며 \citep{lewis2020rag}, 요약의 충실성(faithfulness)과 환각(hallucination) 탐지에 관한 연구는 LLM 출력의 사실 검증 필요성을 부각한다 \citep{maynez2020faithfulness, ji2023hallucination}. 동시에 Model Cards, 언어 모델의 사회적 위험 분류 등은 배포 시 해석 가능성과 윤리의 중요성을 강조한다 \citep{mitchell2019modelcards, bender2021stochastic, weidinger2021taxonomy}. 그러나 대부분은 시민 대면 접근성 시스템에 내재화되지 않았다.
+
+\subsection{벤치마크, 재현성, 그리고 드리프트 모니터링}
+법률·정책 NLP의 벤치마크는 과제 정의를 표준화했지만, 평가 조건(문서의 난이도, 언어 구성, 시간적 분포)을 함께 선언하는 경우는 드물다 \citep{chalkidis2022lexglue, chalkidis2021multieurlex}. 재현성 연구는 코드·데이터·실험 절차의 공개와 조건의 명시가 결과의 비교 가능성을 좌우한다고 지적한다 \citep{pineau2021reproducibility}. 한편 배포 환경에서의 분포 변화는 개념 드리프트로 다루어져 왔고 \citep{gama2014drift}, 실무에서는 Population Stability Index(PSI)와 같은 스칼라 지표가 조기 경보로 널리 쓰인다 \citep{yurdakul2020psi}. 다만 PSI는 구간화에 따라 값과 임계 판정이 달라지고, 2-표본 검정(Kolmogorov--Smirnov, 커널 2-표본 검정)처럼 분포 전체를 비교하는 도구와 성질이 다르다 \citep{massey1951ks, gretton2012mmd}. 본 연구는 이 세 흐름—벤치마크, 재현성, 드리프트 모니터링—을 하나의 평가 장치로 묶는다.
 
 \subsection{연구 공백}
-현행 방법들은 관할권과 언어를 넘나드는 확장 가능하고, 최신성이 유지되며, 근거에 기반한 시민 대면 정보 접근을 제공하지 못한다. 더 나아가 사실성·투명성·인간 감독과 같은 안전장치는 시스템 설계에 거의 통합되지 않았다 \cite{gama2014drift}. 이는 본 연구의 동기를 제공한다: 법률 및 정부 지식에 대한 \textbf{포용적 접근}을 지원하는 다국어·근거 기반 LLM 프레임워크.
+현행 방법들은 관할권과 언어를 넘나드는 확장 가능하고, 최신성이 유지되며, 근거에 기반한 시민 대면 정보 접근을 제공하지 못한다. 더 나아가 사실성·투명성·인간 감독과 같은 안전장치는 시스템 설계에 거의 통합되지 않았다 \citep{gama2014drift}. 이는 본 연구의 동기를 제공한다: 법률 및 정부 지식에 대한 \textbf{포용적 접근}을 지원하는 다국어·근거 기반 LLM 프레임워크.
 
 \begin{table}[t]
 \centering
@@ -54,7 +57,7 @@
 This section reviews existing approaches to accessing legal and government information, highlights their limitations, situates advances in multilingual NLP/LLMs, and clarifies the need for a multilingual AI framework for \textbf{inclusive access}.
 
 \subsection{Approaches to Public Legal and Government Information}
-Access to public legal and government information has long been a source of information inequality. \textbf{Keyword-based search and static portals} (e.g., government websites, RSS) are easy to deploy but rely on surface-level matches, often generating irrelevant noise or missing nuanced meaning \cite{zhong2020legalai}. \textbf{Manual translation and advisory services} provide accurate context but are slow, costly, and lack scalability \cite{aletras2016echr}. \textbf{Information-retrieval databases} (e.g., statute and case-law search systems) consolidate large corpora but offer limited multilingual support and return results in formats that non-experts find difficult to understand \cite{niklaus2023multilegal}.
+Access to public legal and government information has long been a source of information inequality. \textbf{Keyword-based search and static portals} (e.g., government websites, RSS) are easy to deploy but rely on surface-level matches, often generating irrelevant noise or missing nuanced meaning \citep{zhong2020legalai}. \textbf{Manual translation and advisory services} provide accurate context but are slow, costly, and lack scalability \citep{aletras2016echr}. \textbf{Information-retrieval databases} (e.g., statute and case-law search systems) consolidate large corpora but offer limited multilingual support and return results in formats that non-experts find difficult to understand \citep{niklaus2023multilegal}.
 
 \begin{table}[h]
 \centering
@@ -72,13 +75,16 @@ IR databases & Limited multilingual support, hard for non-experts \\
 \end{table}
 
 \subsection{Multilingual NLP and LLMs for Legal and Policy Texts}
-Early work applied NLP to rule-based clause extraction, contract analysis, and legal retrieval \cite{chalkidis2020legalbert}. The emergence of transformer-based multilingual encoders (mBERT, XLM-R, mT5) enabled robust representation learning even for low-resource languages via cross-lingual transfer \cite{devlin2019bert, conneau2020xlmr, xue2021mt5}. Recent large language models (LLMs) such as GPT-4 and LLaMA-2 demonstrate strong semantic reasoning, summarization, and multilingual understanding \cite{openai2023gpt4, touvron2023llama2}. However, frameworks that integrate these capabilities into \emph{citizen-facing} information access remain scarce. Benchmarks such as LexGLUE, LegalBench, and CUAD have standardized legal NLP tasks \cite{chalkidis2022lexglue, guha2023legalbench, hendrycks2021cuad}, but most are English-centric and do not sufficiently address multilingual inclusiveness.
+Early work applied NLP to rule-based clause extraction, contract analysis, and legal retrieval \citep{chalkidis2020legalbert}. The emergence of transformer-based multilingual encoders (mBERT, XLM-R, mT5) enabled robust representation learning even for low-resource languages via cross-lingual transfer \citep{devlin2019bert, conneau2020xlmr, xue2021mt5}. Recent large language models (LLMs) such as GPT-4 and LLaMA-2 demonstrate strong semantic reasoning, summarization, and multilingual understanding \citep{openai2023gpt4, touvron2023llama2}. However, frameworks that integrate these capabilities into \emph{citizen-facing} information access remain scarce. Benchmarks such as LexGLUE, LegalBench, and CUAD have standardized legal NLP tasks \citep{chalkidis2022lexglue, guha2023legalbench, hendrycks2021cuad}, but most are English-centric and do not sufficiently address multilingual inclusiveness.
 
 \subsection{Evidence-Grounded Generation and Responsible AI}
-Parallel research emphasizes factuality and transparency. Retrieval-augmented generation (RAG) grounds generation in external evidence to improve reliability \cite{lewis2020rag}, while work on summarization faithfulness and hallucination detection highlights the need to fact-check LLM outputs \cite{maynez2020faithfulness, ji2023hallucination}. At the same time, Model Cards and taxonomies of social risks from language models stress the importance of interpretability and ethics in deployment \cite{mitchell2021modelcards, bender2021stochastic, weidinger2021taxonomy}. Yet most remain external to citizen-facing accessibility systems.
+Parallel research emphasizes factuality and transparency. Retrieval-augmented generation (RAG) grounds generation in external evidence to improve reliability \citep{lewis2020rag}, while work on summarization faithfulness and hallucination detection highlights the need to fact-check LLM outputs \citep{maynez2020faithfulness, ji2023hallucination}. At the same time, Model Cards and taxonomies of social risks from language models stress the importance of interpretability and ethics in deployment \citep{mitchell2019modelcards, bender2021stochastic, weidinger2021taxonomy}. Yet most remain external to citizen-facing accessibility systems.
+
+\subsection{Benchmarks, Reproducibility and Drift Monitoring}
+Legal and policy NLP benchmarks have standardised task definitions, but they rarely declare their evaluation conditions (document difficulty, language composition, temporal distribution) alongside the task \citep{chalkidis2022lexglue, chalkidis2021multieurlex}. Reproducibility research argues that releasing code, data and procedure, and stating the conditions under which results were obtained, is what makes results comparable \citep{pineau2021reproducibility}. In deployed systems, distributional change is studied as concept drift \citep{gama2014drift}, and practitioners commonly use scalar indicators such as the Population Stability Index (PSI) as early warnings \citep{yurdakul2020psi}. PSI, however, depends on the chosen binning for both its value and its threshold verdict, and differs in nature from two-sample tests that compare whole distributions, such as the Kolmogorov--Smirnov test or a kernel two-sample test \citep{massey1951ks, gretton2012mmd}. This study binds these three strands---benchmarking, reproducibility and drift monitoring---into a single evaluation instrument.
 
 \subsection{Research Gap}
-Current methods fail to deliver scalable, current, and evidence-grounded citizen-facing information access across jurisdictions and languages. Moreover, safeguards such as factuality, transparency, and human oversight are rarely integrated into system design \cite{gama2014drift}. This motivates our work: a multilingual, evidence-grounded LLM framework that supports \textbf{inclusive access} to legal and governmental knowledge.
+Current methods fail to deliver scalable, current, and evidence-grounded citizen-facing information access across jurisdictions and languages. Moreover, safeguards such as factuality, transparency, and human oversight are rarely integrated into system design \citep{gama2014drift}. This motivates our work: a multilingual, evidence-grounded LLM framework that supports \textbf{inclusive access} to legal and governmental knowledge.
 
 \begin{table}[t]
 \centering

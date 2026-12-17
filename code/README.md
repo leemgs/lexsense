@@ -1,71 +1,109 @@
-# LexSense (Starter) — Reproducible Framework & GovSense-1k Benchmark
+# LexSense (Reference Implementation) — Reproducible Framework & GovSense-1k v2 Benchmark
 
-This repository is a **reproducible starter kit** for the LexSense framework described in the paper.
-It includes:
+This directory is the **reference implementation** of the LexSense framework described in
+the manuscript, together with the **GovSense-1k v2 diagnostic benchmark**, the experiment
+scripts that produce every number in the paper, and the test suite.
 
-- **Synthetic benchmark**: `GovSense-1k` (1,200 items; Governance/Contract/Lawsuit/Asset = 400/300/250/250) with multilingual coverage.
-- **Baselines**: TF‑IDF + Logistic Regression for 4‑way classification.
-- **Utilities**: Concept‑drift (PSI) utility, factuality‑audit stubs, LLM reporter stub.
-- **Dockerfile** & scripts for quick start.
+What is here:
 
-> Paper reference: LexSense — Multilingual AI for Inclusive Access to Legal and Government Information. See the manuscript for task definition, dataset proportions, and evaluation outline.
+- **Benchmark generator** for GovSense-1k v2: difficulty ladder (label salience) and
+  injected drift (vocabulary re-terming + class-mix shift), deterministic by seed.
+- **Reference baseline**: TF-IDF + logistic regression for 4-way classification, with
+  comparing configurations (unigram, char n-gram, linear SVM, complement naive Bayes).
+- **Utilities**: concept-drift statistic (PSI), factuality-audit stub, structured
+  reporter.
+- **Experiments** (`experiments/run_all.py`): E1 difficulty ladder, E2 ablation, E3 drift
+  and monitors, E4 run time, E5 audit code path and injected faults, E6 error analysis and
+  bootstrap, E7 seed sensitivity, E8 drift-strength and PSI-binning sensitivity.
+- **Tests** (`tests/`, 24 tests) and a one-command reproduction script
+  (`scripts/reproduce.sh`).
+- **Dockerfile** for a containerised run.
+
+> The benchmark is **synthetic**. Its numbers characterise the code path and the
+> monitoring protocol; they are not estimates of performance on real legal documents.
+> See `../paper/REPRODUCIBILITY.md` and `../paper/REVIEWER_ACCEPT_TODO.md`.
 
 ## Quick Start
 
 ```bash
-# 1) Create a virtualenv and install dependencies
+cd code
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2) (Optional) Regenerate the synthetic GovSense-1k dataset
-python scripts/generate_govsense_1k.py --out data/govsense_1k
+# 1) regenerate the benchmark (three difficulty levels, deterministic)
+for d in easy medium hard; do
+  PYTHONPATH=src python -m lexsense.ingest.generator_govsense2 \
+      --out data/govsense_v2/$d --difficulty $d
+done
 
-# 3) Train a baseline
-python -m lexsense.train_classifier --data_dir data/govsense_1k --out_dir data/govsense_1k/baseline_lr
+# 2) train and evaluate the reference baseline
+PYTHONPATH=src python -m lexsense.train_classifier \
+    --data_dir data/govsense_v2/medium --out_dir .cache/model
+PYTHONPATH=src python -m lexsense.evaluate \
+    --data_dir data/govsense_v2/medium --model_dir .cache/model
 
-# 4) Evaluate
-python -m lexsense.evaluate --data_dir data/govsense_1k --model_dir data/govsense_1k/baseline_lr
+# 3) all experiments reported in the paper (writes ../paper/results/)
+PYTHONPATH=src python experiments/run_all.py
+
+# 4) tests
+PYTHONPATH=src python -m pytest tests -q
 ```
 
-## Dataset: GovSense‑1k (Synthetic for Reproducibility)
+or simply
 
-- **Total**: 1,200 items
+```bash
+bash scripts/reproduce.sh
+```
+
+which also rebuilds the PDF and runs the PDF-margin and reference checks.
+
+## Dataset: GovSense-1k v2 (synthetic, for diagnostics)
+
+- **Total**: 1,320 items per difficulty = 1,200 core + 120 low-resource stress
 - **Labels**: `governance` (400), `contract` (300), `lawsuit` (250), `asset` (250)
-- **Languages**: primarily `en`, `ko`, `fr`, with a small stress subset in `es`, `ar`, `vi`
-- **Fields**: `id`, `title`, `body`, `category`, `jurisdiction`, `language`, `timestamp`, `url`, `evidence_spans`
+- **Core languages**: `en`, `ko`, `fr` (paired with jurisdiction EU/US/KR/FR)
+- **Stress languages**: `es`, `ar`, `vi` (40 each, 10 per category)
+- **Fields**: `id`, `title`, `body`, `category`, `jurisdiction`, `language`, `timestamp`,
+  `month`, `era`, `signposted`, `difficulty`, `url`, `evidence_spans`
+- **Difficulty**: label salience 0.95 / 0.75 / 0.55 with 0 / 2 / 3 neutral distractors
+- **Drift**: month-3 re-terming rate 0.7; litigation share 10% → 36%
+- **Splits**: class-stratified 70/15/15 (`train` 840, `dev` 179, `test` 301)
 
-Data lives under `data/govsense_1k/`:
-- `govsense_1k.jsonl` (full corpus)
-- `train.jsonl`, `dev.jsonl`, `test.jsonl`
-- `labels.csv` (label distribution)
+Each directory contains `govsense_v2.jsonl`, `train/dev/test.jsonl`, `labels.csv` and
+`meta.json` (all generator settings, so any run can be reproduced).
 
-> This synthetic set mirrors the proportions and task setup described in the paper to support **code‑path verification** end‑to‑end without external data access.
+> `data/govsense_1k/` (v1) is legacy. Its titles state the label, so a bag-of-words model
+> reaches 100% accuracy; it is kept only as a smoke test of the code path. Use v2 for any
+> measurement.
 
 ## Project Layout
 
 ```
+experiments/run_all.py             # E1-E8 -> ../paper/results/{results.json,RESULTS.md}, figures
+scripts/reproduce.sh              # data -> experiments -> tests -> PDF -> checks
+scripts/generate_govsense_1k.py   # legacy v1 generator wrapper
 src/lexsense/
-  ingest/generator_govsense.py   # dataset generator
-  taxonomy.py                    # label taxonomy & mapping
-  preprocess.py                  # text cleaning & splitting
-  train_classifier.py            # TF-IDF + Logistic Regression baseline
-  evaluate.py                    # metrics and report
-  drift.py                       # PSI for concept drift
-  audit.py                       # factuality audit stubs
-  reporter.py                    # LLM report generation stub
-scripts/
-  generate_govsense_1k.py
-data/govsense_1k/
-  govsense_1k.jsonl, train.jsonl, dev.jsonl, test.jsonl, labels.csv
+  ingest/generator_govsense2.py   # v2 generator (difficulty ladder + drift)
+  ingest/generator_govsense.py    # v1 generator (legacy)
+  taxonomy.py                     # label taxonomy & mapping
+  preprocess.py                   # text cleaning
+  train_classifier.py             # TF-IDF + logistic regression baseline
+  evaluate.py                     # metrics and report
+  drift.py                        # Population Stability Index
+  audit.py                        # factuality-audit stub (length/evidence based)
+  reporter.py                     # structured report renderer
+tests/                            # pytest suite (24 tests)
 ```
 
 ## Docker
 
 ```bash
+cd code
 docker build -t lexsense:starter .
-docker run --rm -it -v "$PWD":/app lexsense:starter   python -m lexsense.train_classifier --data_dir data/govsense_1k --out_dir data/govsense_1k/baseline_lr
+docker run --rm -it -v "$PWD":/app lexsense:starter \
+  python -m lexsense.train_classifier --data_dir data/govsense_v2/medium --out_dir .cache/model
 ```
 
 ## License
 
-Apache-2.0 — see `LICENSE.md`.
+Apache-2.0 — see `LICENSE`.

@@ -1,66 +1,105 @@
 \ifthenelse{\equal{\lang}{ko}}{%
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.9\linewidth]{fig-system_architecture.png}
-  \caption{\textbf{LexSense 시스템 아키텍처.} 다섯 개의 모듈형 구성요소—탐지, 수집, 분석, 보고, 시각화—가 함께 작동하여 확장 가능하고, 다국어이며, 근거에 기반한 법률·정부 정보 접근을 가능하게 한다.}
+  \includegraphics[width=\linewidth]{fig-system_architecture.pdf}
+  \caption{\textbf{LexSense 시스템 아키텍처.} 탐지, 수집, 분석, 보고, 시각화의 다섯 모듈이 하나의 파이프라인을 이루며, 각 모듈은 독립적으로 교체 가능하다.}
   \label{fig:architecture}
 \end{figure}
 
-설계 목표는 세 가지이다: (1) \textbf{다국어 포용성(multilingual inclusiveness)} — 다양한 언어의 시민이 자신의 언어로 공공 정보에 접근할 수 있도록 함 \cite{conneau2020xlmr, xue2021mt5}; (2) \textbf{근거 기반 신뢰성(evidence-grounded reliability)} — 요약과 답변을 원문 근거에 연결하여 사실성을 보장함 \cite{lewis2020rag, maynez2020faithfulness}; (3) \textbf{투명성(transparency)} — 비전문가가 이해하고 검증할 수 있는 구조화된 설명 가능한 출력을 생성함 \cite{mitchell2021modelcards}.
+설계 목표는 세 가지다: (1) \textbf{다국어 포용성} — 서로 다른 언어의 시민이 자신의 언어로 공공 정보에 접근할 수 있도록 한다 \citep{conneau2020xlmr, xue2021mt5}; (2) \textbf{근거 기반 신뢰성} — 요약과 판단을 원문 근거 구간에 연결해 사후 검증이 가능하게 한다 \citep{lewis2020rag, maynez2020faithfulness}; (3) \textbf{감사 가능한 투명성} — 비전문가가 읽을 수 있는 구조화된 출력과, 시스템이 남긴 판단 흔적을 함께 제공한다 \citep{mitchell2019modelcards}.
 
 \subsection{시스템 아키텍처}
-그림~\ref{fig:architecture}은 시스템 아키텍처를 보여주며, 이는 다섯 개의 핵심 구성 요소로 이루어져 있다.
+그림~\ref{fig:architecture}은 다섯 모듈의 역할을 보여준다.
 ~\\
-\textbf{1) 변화 탐지기(Change Detector):} 정부 포털, 법령·판례 데이터베이스, 공공 공지, 뉴스 매체를 지속적으로 모니터링하여 새로운 콘텐츠나 업데이트를 감지한다. 분산 크롤러와 스트리밍 파이프라인을 활용해 거의 실시간으로 후속 분석을 촉발한다 \cite{gama2014drift, niklaus2023multilegal}.
+\textbf{1) 변화 탐지기(Change Detector):} 정부 포털, 법령·판례 데이터베이스, 공공 공지, 뉴스 매체를 주기적으로 폴링해 신규·개정 문서를 식별하고 후속 분석을 촉발한다 \citep{gama2014drift, niklaus2023multilegal}.
 ~\\
-\textbf{2) 데이터 수집기(Data Collector):} 정책 데이터베이스, 법률 문서, 행정 공지 등 이질적 정보를 집계한다. API 기반 수집과 적응형 웹 스크래핑 모듈을 병행하여 다양한 관할권과 언어를 포괄한다 \cite{nllb2022}.
+\textbf{2) 수집기(Collector):} API 기반 수집과 적응형 스크래핑을 병행해 이질적 출처의 문서를 정규화된 레코드(제목, 본문, 관할권, 언어, 타임스탬프, 출처 URL)로 변환한다 \citep{nllb2022}.
 ~\\
-\textbf{3) 처리 및 분석 모듈(Processing and Analysis Module):} 개체 인식, 조항 추출, 이벤트 분류를 위해 다국어 NLP 파이프라인을 적용한다. Transformer 기반 다국어 인코더(mBERT, XLM-R)를 도메인 특화 분류체계와 결합하여 언어 간 전이를 통한 구조화된 표현을 가능케 한다 \cite{devlin2019bert, conneau2020xlmr}.
+\textbf{3) 분석 모듈(Analysis):} 다국어 전처리, 범주 분류, 근거 구간 추출을 수행한다. 범주 체계는 거버넌스·계약·소송·자산의 네 가지로 고정하고, 언어 간 전이를 위해 다국어 인코더를 사용할 수 있도록 인터페이스를 분리했다 \citep{devlin2019bert, conneau2020xlmr}.
 ~\\
-\textbf{4) LLM 기반 리포터(LLM-Based Reporter):} GPT-4, LLaMA-2 및 법률 도메인 특화 모델을 활용하여 구조화된 요약을 생성하고, 핵심 조항을 강조하며, 다중 출처 정보를 종합한다 \cite{openai2023gpt4, touvron2023llama2}. 또한 근거 구간에 기반한 검색 증강 생성(RAG)과 인간 피드백 루프를 적용하여 사실 정확성을 높이고 환각을 줄인다 \cite{lewis2020rag, ji2023hallucination}.
+\textbf{4) 보고기(Reporter):} 분류 결과와 근거 구간을 묶어 구조화된 보고서(범주, 신뢰도, 관할권, 언어, 출처, 근거)를 생성하고, 선택적으로 LLM을 호출해 평이한 언어 요약을 붙인다 \citep{openai2023gpt4, lewis2020rag}. 생성된 요약은 사실성 감사 절차를 통과해야 외부로 나간다 \citep{ji2023hallucination}.
 ~\\
-\textbf{5) 시각화 및 사용자 인터페이스(Visualization and User Interface):} 대시보드와 인터랙티브 요약을 제공하며, 평이한 언어(plain language) 설명과 근거 링크를 함께 표시한다. 비전문가의 이해와 신뢰를 돕도록 설계 원칙을 반영하였다 \cite{mitchell2021modelcards, ouyang2022instructgpt}.
+\textbf{5) 시각화 및 인터페이스(Interface):} 대시보드 형태로 범주별 변화량, 근거 링크, 검토 대기 항목을 제시한다 \citep{mitchell2019modelcards, ouyang2022instructgpt}.
+
+\subsection{설계 기술과 공개 구현의 범위}
+설계와 공개 코드는 동일하지 않다. 리뷰어와 재사용자가 혼동하지 않도록 표~\ref{tab:modules}에 모듈별 구현 범위를 명시한다. 공개 저장소에는 분석 모듈의 어휘 기반 기준선, 보고 모듈의 구조화 출력과 길이 기반 감사 스텁, 벤치마크 생성기, 단위 테스트가 포함된다. 반면 운영 환경의 분산 크롤러, LLM 호출부, 대시보드는 조직 내부 배포에 속하므로 공개 범위에서 제외하며, 본 논문은 이들에 대한 성능을 주장하지 않는다.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.9cm}p{3.9cm}p{5.0cm}}
+\toprule
+모듈 & 책임 & 공개 저장소의 구현 상태 \\
+\midrule
+변화 탐지 & 신규·개정 문서 식별, 후속 처리 촉발 & 설계 수준(스케줄러 훅만 정의) \\
+수집 & 출처 정규화, 레코드 스키마 & 설계 수준 + 합성 코퍼스 생성기(재현용) \\
+분석 & 전처리, 범주 분류, 근거 구간 & \texttt{src/lexsense/}(전처리, 분류 기준선, 근거 필드) 구현 \\
+보고 & 구조화 보고서, 요약, 사실성 감사 & 구조화 보고서·길이 기반 감사 스텁 구현, LLM 요약은 인터페이스만 \\
+시각화 & 대시보드, 검토 큐 & 설계 수준 \\
+\bottomrule
+\end{tabular}
+\caption{설계 모듈과 공개 구현의 대응. 본 논문의 실험은 ``구현''으로 표시된 범위만 사용한다.}
+\label{tab:modules}
+\end{table}
 
 \subsection{구현 세부사항}
-시스템은 마이크로서비스 지향 아키텍처로 구현되어 모듈성과 확장성을 극대화한다. \textbf{데이터 수집:} 분산 크롤러가 Apache Kafka 큐에서 실행되어 50개 이상의 소스로부터 병렬적이고 내결함성 있는 데이터 수집을 수행한다 \cite{niklaus2023multilegal}. \textbf{전처리 파이프라인:} 다국어 인코더를 법률·정책 코퍼스에 파인튜닝하여 조항 추출 성능을 향상시키고 불필요한 잡음을 줄인다 \cite{devlin2019bert, conneau2020xlmr}. \textbf{의미 검색:} 문장 임베딩 기반 검색을 통해 다국어 근거 구간을 정렬한다 \cite{reimers2019sbert, reimers2020multilingual}. \textbf{피드백 루프:} 사용자 및 전문가 교정 내용은 기록 후 재학습에 반영되어 분류 정확도와 요약 품질을 점진적으로 향상시킨다. \textbf{재현성:} 전체 구현, 데이터 준비 스크립트, Docker 기반 환경을 GitHub에 공개하여 재현성을 보장한다 \cite{mitchell2021modelcards}.
+공개 구현은 마이크로서비스로 분해 가능한 단일 Python 패키지로 구성된다. \textbf{전처리}는 유니코드 비가시 문자 제거와 공백 정규화를 수행하고, \textbf{분류}는 TF-IDF와 선형 분류기의 파이프라인으로 제공된다. \textbf{근거 연결}은 각 레코드의 근거 구간 필드를 보고서에 그대로 전달하며, \textbf{감사}는 문장 길이와 근거 존재 여부로 검토 대기 여부를 결정하는 스텁이다. \textbf{재현성}을 위해 Dockerfile, 의존성 고정, 데이터 생성기, 실험 스크립트, 단위 테스트를 함께 공개한다 \citep{pineau2021reproducibility}.
 
 \subsection{설계 원칙}
-세 가지 설계 원칙이 아키텍처를 형성하였다: \textbf{(1) 모듈성(Modularity)} — 각 하위 시스템(탐지, 수집, 분석, 보고, 시각화)이 독립적으로 업데이트될 수 있어 새로운 LLM이나 다국어 데이터 소스와의 통합이 용이하다 \cite{devlin2019bert, conneau2020xlmr}; \textbf{(2) 효율성(Efficiency)} — 엔드투엔드 자동화를 통해 탐지와 요약 간의 지연을 최소화하여 준실시간 정보 접근을 가능케 한다 \cite{reimers2019sbert, lewis2020rag}; \textbf{(3) 투명성(Transparency)} — 산출물이 구조화되고 설명 가능하며 근거에 연결되도록 설계되어, 비전문가의 신뢰와 검증 가능성을 뒷받침한다 \cite{mitchell2021modelcards, maynez2020faithfulness}. 전체적으로, 본 설계는 확장성뿐 아니라 재현성, 사용성, 책임 있는 배포를 강조하며, 자동화된 정보 접근이 과학적으로 엄밀하면서도 다국어 공동체에 실질적으로 포용적일 수 있도록 한다 \cite{weidinger2021taxonomy, bommasani2021foundation}.
+\textbf{(1) 모듈성} — 각 모듈은 교체 가능하며, 새 모델이나 새 출처를 추가해도 하류 인터페이스가 유지된다 \citep{devlin2019bert, conneau2020xlmr}. \textbf{(2) 근거 우선} — 요약·분류 결과는 항상 출처와 근거 구간을 동반하며, 근거가 없으면 검토 대기로 표시된다 \citep{lewis2020rag, maynez2020faithfulness}. \textbf{(3) 감사 가능성} — 사람이 읽을 수 있는 구조화 출력과 기계가 검증할 수 있는 로그를 동시에 남긴다 \citep{mitchell2019modelcards, weidinger2021taxonomy}. 이 원칙들은 기능 목록이 아니라 평가 항목으로 이어지며, \S\ref{sec:evaluation}--\S\ref{sec:extended}에서 각 원칙이 실제로 측정되는 방식을 정의한다.
+
+
 
 }{%
 
-
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.9\linewidth]{fig-system_architecture}
-  \caption{\textbf{LexSense System Architecture.} Five modular components—detection, collection, analysis, reporting, and visualization—work together to enable scalable, multilingual, and evidence-grounded access to legal and government information.}
+  \includegraphics[width=\linewidth]{fig-system_architecture.pdf}
+  \caption{\textbf{LexSense system architecture.} Five modules---detection, collection, analysis, reporting and visualisation---form one pipeline in which each module can be replaced independently.}
   \label{fig:architecture}
 \end{figure}
 
-
-The design goals are threefold: (1) \textbf{multilingual inclusiveness}, so that citizens speaking diverse languages can access public information in their own language \cite{conneau2020xlmr, xue2021mt5}; (2) \textbf{evidence-grounded reliability}, linking summaries and answers to source evidence to ensure factuality \cite{lewis2020rag, maynez2020faithfulness}; and (3) \textbf{transparency}, generating structured, explainable outputs that non-experts can understand and verify \cite{mitchell2021modelcards}.
-
+The design pursues three goals: (1) \textbf{multilingual inclusiveness}, so that citizens speaking different languages can reach public information in their own language \citep{conneau2020xlmr, xue2021mt5}; (2) \textbf{evidence-grounded reliability}, so that summaries and decisions are tied to source spans and can be verified after the fact \citep{lewis2020rag, maynez2020faithfulness}; and (3) \textbf{auditable transparency}, so that outputs are readable by non-experts while the system also records the traces of its decisions \citep{mitchell2019modelcards}.
 
 \subsection{System Architecture}
-Figure~\ref{fig:architecture} illustrates the system's architecture, which is composed of five core components:
+Figure~\ref{fig:architecture} shows the role of the five modules.
 ~\\
-\textbf{1) Change Detector:} Continuously monitors government portals, statute and case-law databases, public notices, and news outlets for new or updated content. Using distributed crawlers and streaming pipelines, it triggers downstream analysis in near real time \cite{gama2014drift, niklaus2023multilegal}.
+\textbf{1) Change detector:} polls government portals, statute and case-law databases, public notices and news outlets, identifies new or amended documents, and triggers downstream analysis \citep{gama2014drift, niklaus2023multilegal}.
 ~\\
-\textbf{2) Data Collector:} Aggregates heterogeneous information from policy databases, legal filings, and administrative notices. Both API-based ingestion and adaptive web-scraping modules are employed to ensure coverage across jurisdictions and languages \cite{nllb2022}.
+\textbf{2) Collector:} combines API-based ingestion with adaptive scraping to normalise heterogeneous sources into a record schema (title, body, jurisdiction, language, timestamp, source URL) \citep{nllb2022}.
 ~\\
-\textbf{3) Processing and Analysis Module:} Applies multilingual NLP pipelines for entity recognition, clause extraction, and event classification. Transformer-based multilingual encoders (mBERT, XLM-R) are integrated with domain-specific taxonomies, enabling structured representation through cross-lingual transfer \cite{devlin2019bert, conneau2020xlmr}.
+\textbf{3) Analysis module:} performs multilingual preprocessing, category classification and evidence-span extraction. The taxonomy is fixed at four categories---governance, contract, lawsuit and asset---and the interface is separated so that a multilingual encoder can replace the lexical baseline for cross-lingual transfer \citep{devlin2019bert, conneau2020xlmr}.
 ~\\
-\textbf{4) LLM-Based Reporter:} Employs large language models (GPT-4, LLaMA-2, and legal-domain models) to generate structured summaries, highlight key clauses, and synthesize multi-source information \cite{openai2023gpt4, touvron2023llama2}. Retrieval-augmented generation (RAG) grounded in evidence spans, together with a human feedback loop, improves factual accuracy and reduces hallucinations \cite{lewis2020rag, ji2023hallucination}.
+\textbf{4) Reporter:} assembles a structured report (category, confidence, jurisdiction, language, source, evidence) from the classification and the evidence spans, and optionally calls a language model for a plain-language summary \citep{openai2023gpt4, lewis2020rag}. Generated summaries must pass a factuality-audit procedure before they leave the system \citep{ji2023hallucination}.
 ~\\
-\textbf{5) Visualization and User Interface:} Provides dashboards and interactive summaries that present plain-language explanations alongside evidence links. Guided by design principles for trust and interpretability, the interface helps non-experts understand and trust the output \cite{mitchell2021modelcards, ouyang2022instructgpt}.
+\textbf{5) Interface:} presents category-level change, evidence links and a review queue in a dashboard \citep{mitchell2019modelcards, ouyang2022instructgpt}.
+
+\subsection{What the Design Describes versus What the Release Implements}
+The design and the public code are not the same thing. To prevent reviewers and re-users from conflating them, Table~\ref{tab:modules} states the implementation status of each module. The repository contains the lexical analysis baseline, the structured reporter and the length-based audit stub, the benchmark generator, and unit tests. The production crawlers, the language-model calls and the dashboard belong to an internal deployment, are outside the release, and no performance claim about them is made here.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.9cm}p{3.9cm}p{5.0cm}}
+\toprule
+Module & Responsibility & Status in the public repository \\
+\midrule
+Detection & Identify new or amended documents; trigger processing & Design level (scheduler hook only) \\
+Collection & Normalise sources; record schema & Design level plus the synthetic corpus generator (for reproducibility) \\
+Analysis & Preprocessing, classification, evidence spans & Implemented in \texttt{src/lexsense/} (preprocessing, lexical baseline, evidence fields) \\
+Reporting & Structured report, summary, factuality audit & Structured report and length-based audit stub implemented; language-model summary is an interface only \\
+Visualisation & Dashboard, review queue & Design level \\
+\bottomrule
+\end{tabular}
+\caption{Mapping between design modules and the released implementation. The experiments in this paper use only the rows marked as implemented.}
+\label{tab:modules}
+\end{table}
 
 \subsection{Implementation Details}
-The system is implemented using a microservice-oriented architecture to maximize modularity and scalability. \textbf{Data Ingestion:} distributed crawlers run on Apache Kafka queues, enabling parallel and fault-tolerant data collection from over 50 sources \cite{niklaus2023multilegal}. \textbf{Preprocessing Pipelines:} multilingual encoders are fine-tuned on legal and policy corpora to improve clause extraction and reduce noise \cite{devlin2019bert, conneau2020xlmr}. \textbf{Semantic Retrieval:} sentence-embedding-based retrieval aligns multilingual evidence spans \cite{reimers2019sbert, reimers2020multilingual}. \textbf{Feedback Loop:} user and expert corrections are logged and reintegrated into retraining, gradually refining classification accuracy and summary quality over time. \textbf{Reproducibility:} we release the full implementation, dataset preparation scripts, and Dockerized environments on GitHub \cite{mitchell2021modelcards}.
-
-
+The public implementation is a single Python package that can be decomposed into services. \textbf{Preprocessing} removes invisible Unicode characters and normalises whitespace. \textbf{Classification} is provided as a TF-IDF and linear-classifier pipeline. \textbf{Evidence linking} passes each record's evidence-span field through to the report. \textbf{The audit} is a stub that decides on review status from sentence length and the presence of an evidence span. For \textbf{reproducibility} the release includes a Dockerfile, pinned dependencies, the corpus generator, the experiment scripts and unit tests \citep{pineau2021reproducibility}.
 
 \subsection{Design Principles}
-Three guiding principles shaped our architecture: \textbf{(1) Modularity}, where each subsystem—detection, collection, analysis, reporting, and visualization—can be independently updated, facilitating integration with emerging LLMs or multilingual data sources \cite{devlin2019bert, conneau2020xlmr}; \textbf{(2) Efficiency}, where end-to-end automation minimizes latency between detection and summarization, enabling near real-time information access \cite{reimers2019sbert, lewis2020rag}; and \textbf{(3) Transparency}, where outputs are structured, explainable, and evidence-linked, supporting trust and verifiability for non-experts \cite{mitchell2021modelcards, maynez2020faithfulness}. Overall, the design emphasizes not only scalability but also reproducibility, usability, and responsible deployment, ensuring that automated information access is both scientifically rigorous and practically inclusive for multilingual communities \cite{weidinger2021taxonomy, bommasani2021foundation}.
-
-
+\textbf{(1) Modularity}: each module can be replaced while downstream interfaces stay stable, so a new model or source can be introduced without redesigning the pipeline \citep{devlin2019bert, conneau2020xlmr}. \textbf{(2) Evidence first}: classification and summarisation always travel with the source and evidence span; without evidence the item is marked for review \citep{lewis2020rag, maynez2020faithfulness}. \textbf{(3) Auditability}: outputs are at once human-readable and machine-checkable, with structured reports and logs written together \citep{mitchell2019modelcards, weidinger2021taxonomy}. These principles are not a feature list but translate into the evaluation items of Sections~\ref{sec:evaluation} and~\ref{sec:extended}, which define how each principle is measured.
 }

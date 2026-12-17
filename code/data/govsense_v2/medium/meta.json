@@ -1,0 +1,57 @@
+{
+  "benchmark": "GovSense-1k v2",
+  "synthetic": true,
+  "generator": "lexsense.ingest.generator_govsense2",
+  "difficulty": "medium",
+  "label_salience": 0.75,
+  "distractors": 2,
+  "drift_rate": 0.7,
+  "seed": 20241218,
+  "items": 1320,
+  "main_items": 1200,
+  "stress_items": 120,
+  "splits": {
+    "train": 840,
+    "dev": 179,
+    "test": 301
+  },
+  "languages": [
+    "en",
+    "ko",
+    "fr",
+    "es",
+    "ar",
+    "vi"
+  ],
+  "months": [
+    "2024-07",
+    "2024-08",
+    "2024-09"
+  ],
+  "labels": {
+    "governance": 430,
+    "contract": 330,
+    "lawsuit": 280,
+    "asset": 280
+  },
+  "month_label_counts": {
+    "2024-07": {
+      "governance": 158,
+      "contract": 130,
+      "lawsuit": 50,
+      "asset": 99
+    },
+    "2024-08": {
+      "governance": 142,
+      "contract": 114,
+      "lawsuit": 76,
+      "asset": 105
+    },
+    "2024-09": {
+      "governance": 130,
+      "contract": 86,
+      "lawsuit": 154,
+      "asset": 76
+    }
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "generated_by": "code/experiments/run_all.py",
+  "synthetic": true,
+  "e1": {
+    "summary": {
+      "easy": {
+        "n_test": 301,
+        "n_test_main": 181,
+        "n_test_stress": 120,
+        "macro_f1_main": 0.984413716760096,
+        "accuracy_main": 0.9834254143646409,
+        "macro_f1_stress": 0.18041865394806572,
+        "accuracy_stress": 0.21666666666666667,
+        "label_salience": 0.95
+      },
+      "medium": {
+        "n_test": 301,
+        "n_test_main": 181,
+        "n_test_stress": 120,
+        "macro_f1_main": 0.8295628360911277,
+        "accuracy_main": 0.8232044198895028,
+        "macro_f1_stress": 0.22875,
+        "accuracy_stress": 0.275,
+        "label_salience": 0.75
+      },
+      "hard": {
+        "n_test": 301,
+        "n_test_main": 181,
+        "n_test_stress": 120,
+        "macro_f1_main": 0.6827835225356861,
+        "accuracy_main": 0.6740331491712708,
+        "macro_f1_stress": 0.18857142857142856,
+        "accuracy_stress": 0.2833333333333333,
+        "label_salience": 0.55
+      }
+    },
+    "per_class": {
+      "easy": {
+        "governance": {
+          "precision": 0.9672131147540983,
+          "recall": 0.9833333333333333,
+          "f1": 0.9752066115702479
+        },
+        "contract": {
+          "precision": 1.0,
+          "recall": 0.9777777777777777,
+          "f1": 0.9887640449438202
+        },
+        "lawsuit": {
+          "precision": 0.9736842105263158,
+          "recall": 0.9736842105263158,
+          "f1": 0.9736842105263158
+        },
+        "asset": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "medium": {
+        "governance": {
+          "precision": 0.6704545454545454,
+          "recall": 0.9833333333333333,
+          "f1": 0.7972972972972973
+        },
+        "contract": {
+          "precision": 0.9411764705882353,
+          "recall": 0.7111111111111111,
+          "f1": 0.810126582278481
+        },
+        "lawsuit": {
+          "precision": 1.0,
+          "recall": 0.868421052631579,
+          "f1": 0.9295774647887324
+        },
+        "asset": {
+          "precision": 0.9615384615384616,
+          "recall": 0.6578947368421053,
+          "f1": 0.78125
+        }
+      },
+      "hard": {
+        "governance": {
+          "precision": 0.5096153846153846,
+          "recall": 0.8833333333333333,
+          "f1": 0.6463414634146342
+        },
+        "contract": {
+          "precision": 0.8,
+          "recall": 0.6222222222222222,
+          "f1": 0.7
+        },
+        "lawsuit": {
+          "precision": 0.9583333333333334,
+          "recall": 0.6052631578947368,
+          "f1": 0.7419354838709677
+        },
+        "asset": {
+          "precision": 1.0,
+          "recall": 0.47368421052631576,
+          "f1": 0.6428571428571429
+        }
+      }
+    },
+    "per_language": {
+      "easy": {
+        "ar": {
+          "n": 40,
+          "macro_f1": 0.13938243919268586
+        },
+        "en": {
+          "n": 82,
+          "macro_f1": 0.9766357206012378
+        },
+        "es": {
+          "n": 40,
+          "macro_f1": 0.12222222222222222
+        },
+        "fr": {
+          "n": 58,
+          "macro_f1": 0.9846431797651309
+        },
+        "ko": {
+          "n": 41,
+          "macro_f1": 1.0
+        },
+        "vi": {
+          "n": 40,
+          "macro_f1": 0.24307359307359305
+        }
+      },
+      "medium": {
+        "ar": {
+          "n": 40,
+          "macro_f1": 0.24545454545454543
+        },
+        "en": {
+          "n": 77,
+          "macro_f1": 0.8335343814945333
+        },
+        "es": {
+          "n": 40,
+          "macro_f1": 0.18303495311167944
+        },
+        "fr": {
+          "n": 74,
+          "macro_f1": 0.8088949973500057
+        },
+        "ko": {
+          "n": 30,
+          "macro_f1": 0.8011904761904762
+        },
+        "vi": {
+          "n": 40,
+          "macro_f1": 0.24166666666666664
+        }
+      },
+      "hard": {
+        "ar": {
+          "n": 40,
+          "macro_f1": 0.23569023569023567
+        },
+        "en": {
+          "n": 64,
+          "macro_f1": 0.6354515050167224
+        },
+        "es": {
+          "n": 40,
+          "macro_f1": 0.18438914027149322
+        },
+        "fr": {
+          "n": 69,
+          "macro_f1": 0.6623467112597548
+        },
+        "ko": {
+          "n": 48,
+          "macro_f1": 0.716565349544073
+        },
+        "vi": {
+          "n": 40,
+          "macro_f1": 0.1375598086124402
+        }
+      }
+    },
+    "corpus": {
+      "easy": {
+        "items": 1320,
+        "splits": {
+          "train": 840,
+          "dev": 179,
+          "test": 301
+        },
+        "label_salience": 0.95,
+        "distractors": 0,
+        "drift_rate": 0.7,
+        "seed": 20241218
+      },
+      "medium": {
+        "items": 1320,
+        "splits": {
+          "train": 840,
+          "dev": 179,
+          "test": 301
+        },
+        "label_salience": 0.75,
+        "distractors": 2,
+        "drift_rate": 0.7,
+        "seed": 20241218
+      },
+      "hard": {
+        "items": 1320,
+        "splits": {
+          "train": 840,
+          "dev": 179,
+          "test": 301
+        },
+        "label_salience": 0.55,
+        "distractors": 3,
+        "drift_rate": 0.7,
+        "seed": 20241218
+      }
+    }
+  },
+  "e2": [
+    {
+      "configuration": "TF-IDF word 1-2gram + LR (reference)",
+      "macro_f1_main": 0.8295628360911277,
+      "accuracy_main": 0.8232044198895028
+    },
+    {
+      "configuration": "TF-IDF word 1gram + LR",
+      "macro_f1_main": 0.8354990739893909,
+      "accuracy_main": 0.8287292817679558
+    },
+    {
+      "configuration": "TF-IDF char 3-5gram + LR",
+      "macro_f1_main": 0.8479175817203987,
+      "accuracy_main": 0.8397790055248618
+    },
+    {
+      "configuration": "TF-IDF word 1-2gram + LinearSVC",
+      "macro_f1_main": 0.8208393033352782,
+      "accuracy_main": 0.8176795580110497
+    },
+    {
+      "configuration": "TF-IDF word 1-2gram + ComplementNB",
+      "macro_f1_main": 0.837274769090831,
+      "accuracy_main": 0.8287292817679558
+    }
+  ],
+  "e3": {
+    "months": [
+      "2024-07",
+      "2024-08",
+      "2024-09"
+    ],
+    "rows": [
+      {
+        "month": "2024-07",
+        "n": 400,
+        "macro_f1": 0.8930170271802884,
+        "accuracy": 0.885,
+        "per_class_recall": {
+          "governance": 1.0,
+          "contract": 0.825,
+          "lawsuit": 0.85,
+          "asset": 0.7888888888888889
+        },
+        "psi_feature_pc1": 0.0,
+        "psi_confidence": 0.0,
+        "psi_pred_label_share": 0.0,
+        "gold_label_share": {
+          "governance": 0.375,
+          "contract": 0.3,
+          "lawsuit": 0.1,
+          "asset": 0.225
+        },
+        "alarm": {
+          "feature_pc1": "stable",
+          "confidence": "stable",
+          "pred_label_share": "stable"
+        }
+      },
+      {
+        "month": "2024-08",
+        "n": 400,
+        "macro_f1": 0.7911441145208155,
+        "accuracy": 0.795,
+        "per_class_recall": {
+          "governance": 1.0,
+          "contract": 0.7523809523809524,
+          "lawsuit": 0.5692307692307692,
+          "asset": 0.7052631578947368
+        },
+        "psi_feature_pc1": 0.269865723441899,
+        "psi_confidence": 0.07641116396992376,
+        "psi_pred_label_share": 0.009315834048471545,
+        "gold_label_share": {
+          "governance": 0.3375,
+          "contract": 0.2625,
+          "lawsuit": 0.1625,
+          "asset": 0.2375
+        },
+        "alarm": {
+          "feature_pc1": "alarm",
+          "confidence": "stable",
+          "pred_label_share": "stable"
+        }
+      },
+      {
+        "month": "2024-09",
+        "n": 400,
+        "macro_f1": 0.5983566700653832,
+        "accuracy": 0.5825,
+        "per_class_recall": {
+          "governance": 0.9304347826086956,
+          "contract": 0.68,
+          "lawsuit": 0.2413793103448276,
+          "asset": 0.6153846153846154
+        },
+        "psi_feature_pc1": 0.12942032365160475,
+        "psi_confidence": 1.6188665021299078,
+        "psi_pred_label_share": 0.07395512189674233,
+        "gold_label_share": {
+          "governance": 0.2875,
+          "contract": 0.1875,
+          "lawsuit": 0.3625,
+          "asset": 0.1625
+        },
+        "alarm": {
+          "feature_pc1": "alert",
+          "confidence": "alarm",
+          "pred_label_share": "stable"
+        }
+      }
+    ],
+    "recovery": {
+      "macro_f1_month3_before_retraining": 0.5983566700653832,
+      "macro_f1_month3_after_retraining": 0.6875671814648948,
+      "macro_f1_month3_in_domain_ceiling": 0.8507424647909237,
+      "delta": 0.08921051139951164
+    },
+    "thresholds": {
+      "alert": 0.1,
+      "alarm": 0.2
+    }
+  },
+  "e4": {
+    "n_train": 840,
+    "n_test": 301,
+    "fit_seconds_median": 0.87,
+    "infer_ms_per_item_median": 0.054,
+    "infer_ms_per_item_min": 0.053,
+    "infer_ms_per_item_max": 0.067,
+    "repeats": 3,
+    "machine": {
+      "platform": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "processor": "unknown"
+    }
+  },
+  "e5": {
+    "negative_controls": [
+      {
+        "control": "numeric mismatch",
+        "verdict": "ok",
+        "detected": false
+      },
+      {
+        "control": "missing evidence",
+        "verdict": "needs_review",
+        "detected": true
+      },
+      {
+        "control": "short false claim",
+        "verdict": "ok",
+        "detected": false
+      }
+    ],
+    "negative_controls_detected": 1,
+    "n_documents": 301,
+    "n_sentences_audited": 602,
+    "verdict_counts": {
+      "ok": 602
+    },
+    "share_ok": 1.0,
+    "share_needs_review": 0.0,
+    "mean_evidence_spans_per_report": 3
+  },
+  "e6": {
+    "n_main": 181,
+    "confusion": {
+      "governance": {
+        "governance": 59,
+        "contract": 1,
+        "lawsuit": 0,
+        "asset": 0
+      },
+      "contract": {
+        "governance": 12,
+        "contract": 32,
+        "lawsuit": 0,
+        "asset": 1
+      },
+      "lawsuit": {
+        "governance": 5,
+        "contract": 0,
+        "lawsuit": 33,
+        "asset": 0
+      },
+      "asset": {
+        "governance": 12,
+        "contract": 1,
+        "lawsuit": 0,
+        "asset": 25
+      }
+    },
+    "top_confusions": [
+      {
+        "gold": "contract",
+        "predicted": "governance",
+        "count": 12
+      },
+      {
+        "gold": "asset",
+        "predicted": "governance",
+        "count": 12
+      },
+      {
+        "gold": "lawsuit",
+        "predicted": "governance",
+        "count": 5
+      },
+      {
+        "gold": "governance",
+        "predicted": "contract",
+        "count": 1
+      },
+      {
+        "gold": "contract",
+        "predicted": "asset",
+        "count": 1
+      }
+    ],
+    "by_signposting": {
+      "signposted": {
+        "n": 133,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "not signposted": {
+        "n": 48,
+        "accuracy": 0.3333333333333333,
+        "macro_f1": 0.12903225806451613
+      }
+    },
+    "macro_f1_bootstrap": {
+      "mean": 0.827698945210112,
+      "ci95_low": 0.7731254091307955,
+      "ci95_high": 0.8815715485140582,
+      "resamples": 1000
+    }
+  },
+  "e7": {
+    "easy": {
+      "seeds": [
+        20241218,
+        11,
+        22,
+        33,
+        44
+      ],
+      "values": [
+        0.9844,
+        0.9674,
+        0.9587,
+        0.9645,
+        0.9688
+      ],
+      "mean": 0.9688,
+      "sd": 0.0096
+    },
+    "medium": {
+      "seeds": [
+        20241218,
+        11,
+        22,
+        33,
+        44
+      ],
+      "values": [
+        0.8296,
+        0.8528,
+        0.8531,
+        0.8351,
+        0.8881
+      ],
+      "mean": 0.8517,
+      "sd": 0.0229
+    },
+    "hard": {
+      "seeds": [
+        20241218,
+        11,
+        22,
+        33,
+        44
+      ],
+      "values": [
+        0.6828,
+        0.6684,
+        0.7246,
+        0.7003,
+        0.6657
+      ],
+      "mean": 0.6884,
+      "sd": 0.0245
+    }
+  },
+  "e8": [
+    {
+      "drift_rate": 0.3,
+      "macro_f1": {
+        "2024-07": 0.893,
+        "2024-08": 0.7911,
+        "2024-09": 0.7128
+      },
+      "drop": -0.1802,
+      "psi_feature_by_bins": {
+        "5": 0.069,
+        "10": 0.139,
+        "20": 0.259
+      }
+    },
+    {
+      "drift_rate": 0.7,
+      "macro_f1": {
+        "2024-07": 0.893,
+        "2024-08": 0.7911,
+        "2024-09": 0.5984
+      },
+      "drop": -0.2947,
+      "psi_feature_by_bins": {
+        "5": 0.069,
+        "10": 0.129,
+        "20": 0.2
+      }
+    },
+    {
+      "drift_rate": 1.0,
+      "macro_f1": {
+        "2024-07": 0.893,
+        "2024-08": 0.7911,
+        "2024-09": 0.4757
+      },
+      "drop": -0.4173,
+      "psi_feature_by_bins": {
+        "5": 0.071,
+        "10": 0.243,
+        "20": 0.292
+      }
+    }
+  ],
+  "data_sha256": {
+    "easy": "d9eb0990a3e0bb10",
+    "medium": "9279e4cfb80ab35b",
+    "hard": "0cc37a3ae245f12f"
+  }
+}

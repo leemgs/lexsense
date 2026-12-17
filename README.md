@@ -8,8 +8,17 @@ across jurisdictions and languages, integrating automated change detection, mult
 natural language processing, concept-drift monitoring, evidence-grounded analysis, and
 large language model (LLM)-based reporting into a single pipeline.
 
-This repository contains the **paper manuscript (`paper/`)** and the
-**reproducibility code (`code/`)**.
+This repository contains the **paper manuscript (`paper/`)**, the **reference
+implementation and reproducibility code (`code/`)**, and the **GovSense-1k v2 diagnostic
+benchmark**.
+
+> **Scope of the evidence.** Every number reported in the manuscript is measured on the
+> synthetic benchmark produced by the released generator and on the released reference
+> implementation. Those numbers characterise the pipeline and the drift-monitoring
+> protocol; they are **not** estimates of accuracy on real legal documents, and the paper
+> does not claim otherwise. What real annotated corpora, multilingual encoders, LLM-based
+> summarisation and user studies must still supply is listed in
+> [`paper/REVIEWER_ACCEPT_TODO.md`](paper/REVIEWER_ACCEPT_TODO.md).
 
 ---
 
@@ -18,128 +27,144 @@ This repository contains the **paper manuscript (`paper/`)** and the
 ```
 lexsense/
 ├── README.md      # (this file) project overview and folder descriptions
-├── paper/         # LaTeX manuscript
-└── code/          # reproducibility code and the GovSense-1k benchmark
+├── paper/         # LaTeX manuscript, results, and submission documents
+└── code/          # reference implementation, benchmark generator, experiments, tests
 ```
 
 ---
 
 ## 📄 `paper/` — Manuscript (LaTeX)
 
-A LaTeX manuscript based on the Springer Nature journal template (`sn-jnl.cls`,
-numbered citation style). `main.tex` assembles the paper by `\input`-ing each
-section file in numeric order. The `\newcommand{\lang}{en}` value in `main.tex`
-switches between the **English (en) / Korean (ko)** versions, and `\anonymous`
-toggles anonymous review.
+A LaTeX manuscript prepared for **Information Systems Frontiers** (Springer, SCIE,
+hybrid journal: the subscription route carries no APC and there are no page charges).
+It uses the Springer Nature journal template (`sn-jnl.cls`, author–year `sn-basic`
+bibliography style, 33 references verified against Crossref/arXiv). `main.tex`
+`\input`s each section file in numeric order; `\newcommand{\lang}{en}` switches between
+the English and Korean versions and `\anonymous` toggles anonymous review.
 
 | File | Contents |
 |------|----------|
-| `main.tex` | Document class/packages, section assembly, hyperlink setup |
-| `001_title.tex` | Paper title |
-| `005_author.tex` | Authors and affiliations |
-| `010_abstract.tex` | Abstract and keywords (EN/KO) |
-| `020_introduction.tex` | Introduction — problem framing and contributions |
-| `040_background.tex` | Background — prior approaches, multilingual NLP/LLMs, research gap |
-| `050_design.tex` | LexSense design and implementation (5-module architecture) |
-| `065_evaluation.tex` | Evaluation — dataset, metrics, quantitative results, ablation |
-| `067_extended_evaluation.tex` | Extended evaluation — concept drift, evidence-linked explainability, cross-lingual stress tests, factuality audit |
-| `070_discussion.tex` | Discussion — strengths, limitations, threats to validity, case snapshots |
-| `075_ethical_impact.tex` | Ethical and societal impact — fairness, transparency, privacy |
-| `080_related_work.tex` | Related work |
-| `085_limitation.tex` | Limitations and future directions |
-| `090_conclusion.tex` | Conclusion |
-| `095_reference.tex` | Bibliography loader (`\bibliography{reference-data}`) |
-| `reference-data.bib` | **28 verifiable references** (each entry includes a `url` field) |
-| `sn-jnl.cls`, `sn-mathphys-num.bst` | Springer Nature journal class and bibliography style |
-| `fig-*.png` | Figures: system architecture, ablation, concept drift, cost–benefit |
+| `main.tex` | Document class/packages, section assembly, declarations |
+| `001_title.tex` | Title |
+| `005_author.tex` | Author and affiliation |
+| `010_abstract.tex` | Abstract (141 words, within the 100–150 limit) and keywords (5) |
+| `020_introduction.tex` | Problem framing, gap, four contributions, scope statement |
+| `040_background.tex` | Prior approaches, multilingual NLP/LLMs, benchmarks and reproducibility, drift monitoring, research gap |
+| `050_design.tex` | Five-module design, and the mapping between design and released code |
+| `065_evaluation.tex` | Benchmark construction (difficulty ladder, injected drift, splits) and measured results |
+| `067_extended_evaluation.tex` | Drift and label-free monitors, retraining recovery, auditability experiment |
+| `070_discussion.tex` | What the measurements establish, implications for IS research and practice, threats to validity |
+| `075_ethical_impact.tex` | Fairness (language gap), transparency, privacy, surveillance risk, oversight |
+| `085_limitation.tex` | Data, method, drift, audit and human-factor requirements; research agenda |
+| `090_conclusion.tex` | Contributions and next steps |
+| `095_reference.tex` · `reference-data.bib` | Bibliography loader and 33 verified entries |
+| `sn-jnl.cls` · `sn-basic.bst` | Springer Nature class and bibliography style |
+| `fig-system_architecture.pdf` | Architecture diagram (vector) |
+| `fig-difficulty.png` · `fig-concept_drift.png` · `fig-drift_monitors.png` | Measured figures (300 dpi) |
+| `results/results.json` · `results/RESULTS.md` | Machine- and human-readable results behind every number |
+| `JOURNAL_SELECTION.md` | Journal choice with official publisher evidence (SCIE, ₩0 route, limits) |
+| `COMPLIANCE_REPORT.md` | Checklist against the journal's submission guidelines |
+| `DATA_PROVENANCE_REVIEW.md` | Which claims are supported by which artefact; unsupported claims removed |
+| `REVIEWER_ACCEPT_TODO.md` | Reviewer objections and the P0/P1/P2 work that closes them |
+| `REPRODUCIBILITY.md` | Commands, environment, hashes, experiment-to-section map |
+| `REFERENCE_VERIFICATION.md` | Generated report of the Crossref/arXiv check for all 33 references |
+| `tools/verify_refs.py` | Reference verification script |
+| `tools/check_pdf.py` | Checks every page for content that leaves the text area |
+| `tools/make_architecture_figure.py` | Draws the vector architecture figure |
 
-### Blue reference URLs (pre-submission verification)
-Every entry in `reference-data.bib` carries a `url` field. Combined with
-`\hypersetup{colorlinks=true, urlcolor=blue}` in `main.tex`, each reference URL
-prints as a **blue, clickable link**, so you can click through every citation and
-confirm that the referenced paper actually exists before submission.
-> For the camera-ready version, set `colorlinks=false` (or `urlcolor=black`), or
-> remove the `url` fields from `reference-data.bib`.
+### Building the paper
 
-### Building the paper (example)
 ```bash
 cd paper
-pdflatex main
-bibtex   main
-pdflatex main
-pdflatex main
+pdflatex main && bibtex main && pdflatex main && pdflatex main
+python tools/check_pdf.py main.pdf     # margins / page box: OK
+python tools/verify_refs.py            # 33 references, 0 problems
 ```
-> Because the manuscript supports Korean (`kotex`), XeLaTeX/LuaLaTeX or `latexmk`
-> is recommended.
 
 ---
 
-## 💻 `code/` — Implementation and the GovSense-1k Benchmark
-
-A **reproducibility starter kit** for the pipeline described in the paper. It
-includes a **synthetic benchmark** that mirrors the paper's proportions and task
-setup, so the end-to-end code path can be verified without external data access.
+## 💻 `code/` — Implementation, benchmark and experiments
 
 ```
 code/
-├── README.md                         # code usage guide (Quick Start)
+├── README.md                         # usage guide
 ├── Dockerfile                        # containerized runtime
-├── pyproject.toml / requirements.txt # dependencies (pandas, numpy, scikit-learn, ...)
-├── LICENSE                           # Apache-2.0
+├── pyproject.toml / requirements.txt # dependencies
+├── experiments/run_all.py            # E1-E8, writes paper/results/*
+├── scripts/reproduce.sh              # one command: data -> results -> tests -> PDF -> checks
+├── scripts/generate_govsense_1k.py   # legacy v1 generator wrapper
 ├── src/lexsense/
 │   ├── taxonomy.py                   # label taxonomy and mapping
-│   ├── preprocess.py                 # text cleaning and splitting
-│   ├── ingest/generator_govsense.py  # GovSense-1k dataset generator
-│   ├── train_classifier.py           # TF-IDF + Logistic Regression baseline (4-way)
+│   ├── preprocess.py                 # text cleaning
+│   ├── ingest/generator_govsense.py  # GovSense-1k v1 generator (legacy, trivial)
+│   ├── ingest/generator_govsense2.py # GovSense-1k v2: difficulty ladder + injected drift
+│   ├── train_classifier.py           # TF-IDF + logistic regression baseline
 │   ├── evaluate.py                   # metrics and report
-│   ├── drift.py                      # concept-drift (PSI) utility
-│   ├── audit.py                      # factuality-audit stubs
-│   └── reporter.py                   # LLM report-generation stub
-├── scripts/generate_govsense_1k.py   # dataset regeneration script
-├── examples/demo.py                  # usage example
-└── data/govsense_1k/                 # benchmark data
-    ├── govsense_1k.jsonl             # full corpus (1,200 items)
-    ├── train.jsonl / dev.jsonl / test.jsonl
-    └── labels.csv                    # label distribution
+│   ├── drift.py                      # PSI utility
+│   ├── audit.py                      # factuality-audit stub
+│   └── reporter.py                   # structured report renderer
+├── tests/                            # 24 unit and end-to-end tests
+└── data/
+    ├── govsense_1k/                  # v1 (legacy): titles leak the label → 100% accuracy
+    └── govsense_v2/{easy,medium,hard}/  # v2 benchmark used in the paper
 ```
 
-### GovSense-1k benchmark
-- **Size**: 1,200 items
+### GovSense-1k v2
+
+- **Size**: 1,320 items per difficulty = 1,200 core + 120 low-resource stress documents
 - **Labels**: `governance` (400), `contract` (300), `lawsuit` (250), `asset` (250)
-- **Languages**: primarily English (`en`), Korean (`ko`), French (`fr`), with a small
-  stress subset in Spanish (`es`), Arabic (`ar`), Vietnamese (`vi`)
-- **Fields**: `id`, `title`, `body`, `category`, `jurisdiction`, `language`,
-  `timestamp`, `url`, `evidence_spans`
+- **Languages**: English, Korean, French (core, paired with jurisdiction) plus Spanish,
+  Arabic, Vietnamese (stress, 40 each)
+- **Difficulty ladder**: label salience `σ` = 0.95 / 0.75 / 0.55, with 0 / 2 / 3 neutral
+  distractor sentences. Unsignposted documents receive a class-neutral sentence, so the
+  category can only be inferred from context.
+- **Injected drift**: month-3 vocabulary re-terming (rate 0.7 by default) and a class-mix
+  shift (litigation 10% → 36%)
+- **Splits**: class-stratified 70/15/15; stress documents only in the test split
+  (840 / 179 / 301)
+
+`data/govsense_1k` (v1) is kept only as a code-path smoke test: its titles state the
+class ("AI governance notice"), so any bag-of-words model scores 100% and the corpus
+cannot support any performance claim.
 
 ### Quick Start
+
 ```bash
 cd code
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# (optional) regenerate the synthetic GovSense-1k dataset
-python scripts/generate_govsense_1k.py --out data/govsense_1k
+# regenerate the benchmark (deterministic, seed 20241218)
+for d in easy medium hard; do
+  PYTHONPATH=src python -m lexsense.ingest.generator_govsense2 --out data/govsense_v2/$d --difficulty $d
+done
 
-# train and evaluate the baseline
-python -m lexsense.train_classifier --data_dir data/govsense_1k --out_dir data/govsense_1k/baseline_lr
-python -m lexsense.evaluate --data_dir data/govsense_1k --model_dir data/govsense_1k/baseline_lr
+# train and evaluate the reference baseline
+PYTHONPATH=src python -m lexsense.train_classifier --data_dir data/govsense_v2/medium --out_dir .cache/model
+PYTHONPATH=src python -m lexsense.evaluate --data_dir data/govsense_v2/medium --model_dir .cache/model
+
+# every number in the paper
+PYTHONPATH=src python experiments/run_all.py
+PYTHONPATH=src python -m pytest tests -q
 ```
 
 ### Docker
+
 ```bash
 cd code
 docker build -t lexsense:starter .
 docker run --rm -it -v "$PWD":/app lexsense:starter \
-  python -m lexsense.train_classifier --data_dir data/govsense_1k --out_dir data/govsense_1k/baseline_lr
+  python -m lexsense.train_classifier --data_dir data/govsense_v2/medium --out_dir .cache/model
 ```
 
-> See [`code/README.md`](code/README.md) for detailed usage.
+> See [`code/README.md`](code/README.md) and [`paper/REPRODUCIBILITY.md`](paper/REPRODUCIBILITY.md) for details.
 
 ---
 
 ## 📌 Citation
 
-> Geunsik Lim. *LexSense: Multilingual AI for Inclusive Access to Legal and Government Information.*
+> Geunsik Lim. *LexSense: A Reproducible Framework and Diagnostic Benchmark for Multilingual Access to Legal and Government Information.*
 
 ## 📝 License
+
 The code is released under the **Apache-2.0** license (see `code/LICENSE`).

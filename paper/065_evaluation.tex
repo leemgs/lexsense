@@ -1,116 +1,280 @@
 \ifthenelse{\equal{\lang}{ko}}{%
-우리는 다국어 정보 접근 프레임워크인 \textbf{LexSense}를 분류 정확도, 지연(latency), 효율성, 사용자 만족도 등 여러 차원에서 평가하였다. 본 평가의 목표는 다양한 언어의 대규모 법률·정부 정보를 처리하고, 이해하기 쉬운 인사이트를 생성하며, 비전문가와 다국어 사용자의 정보 접근을 지원하는 데 있어 시스템의 효과성을 입증하는 것이다 \cite{zhong2020legalai, niklaus2023multilegal}.
+이 절은 재현 가능한 평가 장치를 정의한다. 먼저 과제와 범주 체계를 고정하고, 코퍼스 구성 규칙(난이도 사다리, 드리프트 주입, 분할)을 기술한 뒤, 참조 구현의 측정 결과를 보고한다. 모든 수치는 \texttt{experiments/run\_all.py}가 생성하며, 원자료는 저장소의 \texttt{paper/results/}에 있다.
 
-\subsection{데이터셋}
-평가에는 3개월 동안 수집된 1,200건의 규제 및 법적 업데이트가 포함된 데이터셋을 사용하였다. 여기에는 정책 발표, 법적 제출 문서, 여러 관할권의 행정 가이드라인이 포함된다. 추가로, 기술 자산의 분류 및 맥락화 능력을 평가하기 위해 250건의 AI 모델 및 데이터셋 공개 자료를 통합하였다. 정량적 평가를 보완하기 위해, 법률 지원 실무자와 다국어 공동체 구성원을 포함한 12명의 참여자를 대상으로 사용자 연구도 수행하였다 \cite{EUAIAct2024, chalkidis2022lexglue}.
+\subsection{과제 정의와 범주 체계}
+입력 문서 $d$는 제목, 본문, 관할권, 언어, 타임스탬프, 출처 URL, 근거 구간으로 구성된다. 시스템은 범주 $y \in \{\texttt{governance}, \texttt{contract}, \texttt{lawsuit}, \texttt{asset}\}$를 예측하고, 예측과 함께 범주 신뢰도, 관할권, 언어, 출처, 근거 구간을 출력한다. 범주 체계는 조직의 규제 모니터링 실무에서 쓰이는 구분(정책·감독 공지, 계약·부속서, 소송·분쟁, 자산·모델 공개)을 반영한다.
 
-\subsection{평가지표}
-성능 평가는 네 가지 주요 지표를 통해 수행되었다: (1) 정밀도(Precision)와 재현율(Recall) — NLP와 정보 검색에서 널리 사용됨 \cite{devlin2019bert, raffel2020t5}; (2) 지연(Latency) — 변화 탐지부터 구조화된 요약 생성까지 걸린 시간으로 정의됨 \cite{reimers2019sbert, lewis2020rag}; (3) 사용자 만족도(User Satisfaction) — 1~5 점 척도로 사용자 신뢰 및 요약의 유용성을 반영 \cite{mitchell2021modelcards, ouyang2022instructgpt}; (4) 워크플로우 효율성(Workflow Efficiency) — 수작업 대비 준비 시간 감소율로 측정 \cite{maynez2020faithfulness, gama2014drift}.
+\subsection{벤치마크 구성}
+\textbf{규모와 구성.} \textbf{GovSense-1k v2}는 핵심 문서 1,200건(범주별 400/300/250/250)과 저자원 스트레스 문서 120건(스페인어·아랍어·베트남어 각 40건, 범주별 10건)으로 구성된다. 핵심 문서는 영어·한국어·프랑스어로 작성되며, 관할권과 언어를 연동했다(EU는 영어·프랑스어, 미국은 영어, 한국은 한국어, 프랑스는 프랑스어). 분할은 범주 층화 70/15/15로, 스트레스 문서는 모두 평가 분할에 둔다(훈련 840, 개발 179, 평가 301건; 평가 분할 중 핵심 181건, 스트레스 120건).
 
-\subsection{정량적 결과}
-표~\ref{tab:performance}는 네 가지 주요 범주별 성능을 요약한다. 시스템은 일관되게 높은 정밀도와 재현율을 달성하면서 낮은 지연 시간을 유지하였다. 벤치마크는 GPT-3, GPT-4, LLaMA-2와 같은 최신 LLM 평가 결과와 비교하였다 \cite{brown2020gpt3, openai2023gpt4, touvron2023llama2}.
+\textbf{난이도 사다리.} 문서가 범주를 스스로 표시하는 비율을 \emph{라벨 명시도} $\sigma$로 정의한다. 명시되지 않은 문서에는 네 범주에 공통인 중립 문장이 들어가므로, 해당 문서의 범주는 오직 주변 맥락으로만 추론할 수 있다. 난이도는 $\sigma$와 중립적 주제 문장(교란 문장)의 수로 결정된다: easy($\sigma{=}0.95$, 교란 0), medium($\sigma{=}0.75$, 교란 2), hard($\sigma{=}0.55$, 교란 3). 이 설계는 실제 현장에서 흔한 조건—범주가 제목이나 첫 문장에 명시되지 않는 공지—을 통제 가능한 형태로 재현한다.
+
+\textbf{드리프트 주입.} 3개월(2024-07, 08, 09)에 걸쳐 두 가지 변화를 넣는다. 첫째, 범주별 어휘의 재명명이다. 3개월 차 문서의 일정 비율(기본 0.7)이 같은 범주를 새로운 용어로 표현한다(예: ``감사 조항'' → ``모델 에스크로''). 둘째, 범주 구성의 이동이다. 소송 문서의 비중이 10\%에서 36\%로 증가하고 거버넌스·계약 문서의 비중이 감소한다(표~\ref{tab:composition}). 두 변화는 모두 라벨 없이 관측 가능한 형태로 주입되므로, 모니터가 이를 탐지하는지 정량적으로 평가할 수 있다.
 
 \begin{table}[t]
 \centering
 \small
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccc}
-\hline
-\textbf{작업} & \textbf{정밀도} & \textbf{재현율} & \textbf{지연 (s)} \\
-\hline
-거버넌스 분류 & 0.89 & 0.86 & 2.1 \\
-계약 추출 & 0.93 & 0.88 & 3.2 \\
-소송 모니터링 & 0.91 & 0.84 & 2.7 \\
-자산 분류 & 0.91 & 0.90 & 1.9 \\
-\hline
+\begin{tabular}{lcccc}
+\toprule
+월 & Governance & Contract & Lawsuit & Asset \\
+\midrule
+2024-07 & 150 & 120 & 40 & 90 \\
+2024-08 & 135 & 105 & 65 & 95 \\
+2024-09 & 115 & 75 & 145 & 65 \\
+\bottomrule
 \end{tabular}
-}
-\caption{범주별 성능 지표.}
-\label{tab:performance}
+\caption{GovSense-1k v2 핵심 문서 1,200건의 월별 범주 구성. 3개월 차에 소송 비중이 10\%에서 36\%로 이동한다.}
+\label{tab:composition}
 \end{table}
 
-\subsection{사용자 연구}
-사용자 연구 결과, 정보 접근 워크플로우가 크게 개선되었음을 확인하였다. 참여자들은 \textbf{요약 준비 시간 70\% 감소}를 보고했으며, 근거 기반 요약에 대한 신뢰도 또한 증가하였다. 평균 만족도 점수는 5점 만점에 4.2점이었으며, 참여자들은 자신의 언어로 핵심 정보를 더 쉽게 이해할 수 있었다고 응답하였다 \cite{hu2020xtreme, nllb2022}.
+\textbf{결정성과 재현성.} 생성기는 시드(기본 20241218)로부터 결정적으로 동작하며, 문서 수, 범주·월 구성, 분할 크기, 난이도·드리프트 설정을 \texttt{meta.json}에 기록한다. 공개 데이터 파일의 SHA-256 앞 16자리는 easy \texttt{d9eb0990a3e0bb10}, medium \texttt{9279e4cfb80ab35b}, hard \texttt{0cc37a3ae245f12f}이다. 시드를 바꾼 재생성과 5개 시드 반복은 \S\ref{sec:evaluation-results}에서 보고한다.
+
+\textbf{합성 데이터라는 점의 의미.} 이 코퍼스는 실제 법률 문서가 아니라 생성기가 만든 문서다. 따라서 여기의 수치는 실데이터 일반화 성능이 아니라, 조건이 통제된 상황에서 파이프라인과 모니터가 어떻게 반응하는지를 보여주는 진단값이다. 실데이터 주석 코퍼스로 같은 프로토콜을 반복하는 일은 \S\ref{sec:limitations}의 향후 과제다.
+
+\subsection{참조 구현과 지표}
+참조 구현은 TF-IDF(단어 1--2gram)와 로지스틱 회귀의 파이프라인이며, 비교를 위해 단일 gram, 문자 3--5gram, 선형 SVM, 보완 나이브 베이즈를 함께 측정한다. 지표는 macro-F1과 정확도이며, 평가 분할의 핵심 언어(영·한·불) 부분과 스트레스 부분을 분리해 보고한다. 불확실성은 평가 분할 1,000회 부트스트랩으로 제시한다. 학습·평가 시간은 동일 환경에서 3회 반복해 중앙값을 보고한다.
+
+\subsection{결과}\label{sec:evaluation-results}
+표~\ref{tab:ladder}는 난이도 사다리의 결과다. 라벨 명시도가 낮아질수록 성능이 단조 감소하며(0.984 → 0.830 → 0.683), 5개 시드 반복에서도 같은 순서가 유지된다(0.969±0.010, 0.852±0.023, 0.688±0.025). medium 조건의 macro-F1 부트스트랩 95\% 구간은 [0.773, 0.882]이다. 반면 저자원 스트레스 문서는 세 난이도 모두 우연 수준(0.180--0.229)에 머문다. 어휘 기반 기준선은 학습 중 보지 못한 문자 체계로 전이되지 않는다는 뜻이며, 이는 다국어 인코더가 필요한 지점을 정확히 보여준다.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+난이도 & $\sigma$ & macro-F1 (영·한·불) & 정확도 & 5시드 평균±표준편차 \\
+\midrule
+easy   & 0.95 & 0.984 & 0.983 & 0.969 $\pm$ 0.010 \\
+medium & 0.75 & 0.830 & 0.823 & 0.852 $\pm$ 0.023 \\
+hard   & 0.55 & 0.683 & 0.674 & 0.688 $\pm$ 0.025 \\
+\bottomrule
+\end{tabular}
+\caption{난이도 사다리별 성능(평가 분할 핵심 181건). 저자원 스트레스 120건의 macro-F1은 각각 0.180, 0.229, 0.189로 우연 수준이다.}
+\label{tab:ladder}
+\end{table}
 
 \begin{figure}[t]
-    \centering
-    \includegraphics[width=0.9\linewidth]{fig-ablation_study.png}
-    \caption{
-    \textbf{소거(ablation) 연구 결과.}
-    LLM 추론을 제거하면 분류 정밀도와 사용자 만족도가 크게 하락하여, 의미론적 해석의 중요성을 강조한다.
-    }
-    \label{fig:ablation}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig-difficulty.png}
+  \caption{라벨 명시도 사다리에 따른 macro-F1. 핵심 언어는 단조 감소하지만, 저자원 스트레스 언어는 어느 난이도에서도 우연 수준에 머문다.}
+  \label{fig:difficulty}
 \end{figure}
 
-\subsection{소거 연구}
-LexSense 파이프라인 내 LLM 추론의 기여를 평가하기 위해, 해당 구성 요소를 제거한 소거 연구를 수행하고 전체 시스템과 결과를 비교하였다. 그림~\ref{fig:ablation}에 나타난 바와 같이, LLM 추론이 없을 경우 분류 정밀도가 14\% 감소하였고 사용자 만족도 점수 역시 눈에 띄게 하락하였다. 이는 LLM이 가능하게 하는 의미 기반 해석이 정확한 분류와 신뢰할 수 있는 사용자 지원에 필수적임을 보여준다 \cite{bommasani2021foundation, weidinger2021taxonomy, bender2021stochastic}.
+표~\ref{tab:perclass}는 medium 조건의 범주별 성능을, 표~\ref{tab:perlang}은 언어별 성능을 보여준다. 거버넌스 범주는 재현율이 0.983으로 높고 정밀도가 0.670으로 낮다. 다른 범주의 문서가 거버넌스로 흡수되는 현상이며, 근거 문장이 없는 문서에서 시스템이 다수 범주로 기울기 때문이다. 소송 범주는 정밀도 1.000, 재현율 0.868로 가장 안정적이다.
 
-\subsection{결과 논의}
-평가 결과, 제안된 시스템은 높은 정확도와 효율성을 달성할 뿐만 아니라 실제 정보 접근 과제에서 실질적인 이점을 제공함을 보여준다. 정량적 개선과 정성적 신뢰 향상을 결합함으로써, 본 프레임워크는 법률·정부 정보에 대한 포용적 접근을 위한 실용적 인프라로서의 역할을 입증한다.
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+범주 & 정밀도 & 재현율 & F1 \\
+\midrule
+Governance & 0.670 & 0.983 & 0.797 \\
+Contract   & 0.941 & 0.711 & 0.810 \\
+Lawsuit    & 1.000 & 0.868 & 0.930 \\
+Asset      & 0.962 & 0.658 & 0.781 \\
+\bottomrule
+\end{tabular}
+\caption{medium 조건의 범주별 성능(핵심 언어 181건).}
+\label{tab:perclass}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+언어 & 건수 & macro-F1 & 비고 \\
+\midrule
+English  & 77 & 0.834 & 핵심 \\
+French   & 74 & 0.809 & 핵심 \\
+Korean   & 30 & 0.801 & 핵심 \\
+Spanish  & 40 & 0.183 & 스트레스 \\
+Arabic   & 40 & 0.245 & 스트레스 \\
+Vietnamese & 40 & 0.242 & 스트레스 \\
+\bottomrule
+\end{tabular}
+\caption{medium 조건의 언어별 성능. 스트레스 언어는 학습 어휘가 존재하지 않아 우연 수준이다.}
+\label{tab:perlang}
+\end{table}
+
+\textbf{오류 분석.} 표~\ref{tab:error}는 범주를 표시한 문서와 그렇지 않은 문서를 분리한 결과다. 표시된 문서는 정확도 1.000(133건)으로 완전히 분류되지만, 표시되지 않은 문서는 0.333(48건)에 그친다. 즉 이 파이프라인의 성능 상한은 모델 용량이 아니라 문서의 명시도가 결정한다. 오분류는 소수 범주에서 거버넌스로 집중되며(contract→governance 12건, asset→governance 12건), 이는 교란 문장과 범주 사전 분포가 만드는 편향이다.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{p{4.0cm}p{1.7cm}p{2.2cm}p{2.4cm}}
+\toprule
+조건 & 건수 & 정확도 & macro-F1 \\
+\midrule
+표시됨 & 133 & 1.000 & 1.000 \\
+표시되지 않음 & 48 & 0.333 & 0.129 \\
+\bottomrule
+\end{tabular}
+\caption{라벨 명시 여부에 따른 성능 분해(medium, 핵심 언어).}
+\label{tab:error}
+\end{table}
+
+\textbf{표현·분류기 민감도.} 표~\ref{tab:ablation}은 특징과 분류기를 바꾼 결과다. 모든 변형이 0.821--0.848 범위에 있어 차이가 0.03 이내다. 표현을 개선해도 성능이 오르지 않는다는 사실은 \S\ref{sec:evaluation-results}의 오류 분석과 일관된다. 병목은 표현이 아니라 문서의 명시도다.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lc}
+\toprule
+구성 & macro-F1 \\
+\midrule
+TF-IDF 단어 1--2gram + 로지스틱 회귀(참조) & 0.830 \\
+TF-IDF 단어 1gram + 로지스틱 회귀 & 0.835 \\
+TF-IDF 문자 3--5gram + 로지스틱 회귀 & 0.848 \\
+TF-IDF 단어 1--2gram + 선형 SVM & 0.821 \\
+TF-IDF 단어 1--2gram + 보완 나이브 베이즈 & 0.837 \\
+\bottomrule
+\end{tabular}
+\caption{특징·분류기 소거(medium, 핵심 언어). 차이는 모두 0.03 이내다.}
+\label{tab:ablation}
+\end{table}
+
+\textbf{실행 시간.} 학습 840건에 약 1초(공개 결과 파일 기준 0.87초), 추론은 문서당 0.054 ms(3회 반복에서 0.053--0.067 ms)였다. 시간은 부하에 따라 달라지므로(초기 측정 3.98초, 0.081 ms) 절대값보다 자릿수로 해석해야 한다. 이 값은 참조 구현과 실험 환경(리눅스, Python 3.12)에서 측정한 것이며, LLM 호출이나 크롤링 비용은 포함하지 않는다. 따라서 처리 지연에 대한 주장은 이 범위로 제한된다.
+
 
 
 }{%
+This section defines the reproducible evaluation instrument. It first fixes the task and taxonomy, then specifies how the corpus is constructed (difficulty ladder, injected drift, splits), and finally reports the measurements of the reference implementation. Every number is produced by \texttt{experiments/run\_all.py} and stored under \texttt{paper/results/} in the repository.
 
+\subsection{Task Definition and Taxonomy}
+An input document $d$ carries a title, a body, a jurisdiction, a language, a timestamp, a source URL and evidence spans. The system predicts a category $y \in \{\texttt{governance}, \texttt{contract}, \texttt{lawsuit}, \texttt{asset}\}$ and emits, together with the prediction, a category confidence, the jurisdiction, the language, the source and the evidence spans. The taxonomy mirrors the distinctions used in organisational regulatory monitoring: policy and supervisory notices, contracts and addenda, litigation and disputes, and asset or model releases.
 
-We evaluated the multilingual information-access framework, \textbf{LexSense}, across multiple dimensions, including classification accuracy, latency, efficiency, and user satisfaction. The goal of the evaluation was to demonstrate the system's effectiveness in handling large-scale legal and government information in diverse languages, generating easily understandable insights, and supporting non-experts and multilingual users in accessing information \cite{zhong2020legalai, niklaus2023multilegal}.
+\subsection{Benchmark Construction}
+\textbf{Size and composition.} \textbf{GovSense-1k v2} contains 1,200 core documents (400/300/250/250 per category) and 120 low-resource stress documents (40 each in Spanish, Arabic and Vietnamese, 10 per category). Core documents are written in English, Korean and French, and jurisdiction and language are paired (EU: English and French; US: English; Korea: Korean; France: French). The split is a class-stratified 70/15/15, with all stress documents placed in the evaluation split (840 training, 179 development, 301 test documents; 181 core and 120 stress in the test split).
 
-The full implementation of our proposals (including all the methods proposed in Section \ref{sec:lexsense}) is available here: \url{https://github.com/leemgs/lexsense}. The source code will evolve considering future works.
+\textbf{The difficulty ladder.} Let \emph{label salience} $\sigma$ be the share of documents that signpost their own category. Unsignposted documents receive a neutral sentence shared by all four categories, so their category can only be inferred from surrounding context. Difficulty is set by $\sigma$ and by the number of neutral topical (distractor) sentences: easy ($\sigma{=}0.95$, no distractor), medium ($\sigma{=}0.75$, two distractors), hard ($\sigma{=}0.55$, three distractors). The design reproduces, in a controlled form, a condition that is common in practice: a notice whose category is not stated in its title or opening sentence.
 
-\subsection{Datasets}
-The evaluation utilized a dataset consisting of 1,200 regulatory and legal updates collected over a three-month period. These included policy announcements, legal filings, and administrative guidelines from multiple jurisdictions. In addition, the dataset incorporated 250 releases of AI models and datasets to assess the system's ability to classify and contextualize technological assets. To complement the quantitative evaluation, we conducted a user study with 12 participants, including legal-aid practitioners and members of multilingual communities \cite{EUAIAct2024, chalkidis2022lexglue}.
+\textbf{Injected drift.} Two changes are introduced over three months (2024-07, 08, 09). First, class vocabulary is re-termed: a share of month-3 documents (0.7 by default) express the same category with new vocabulary (for example, ``audit clause'' becomes ``model escrow''). Second, the class mix shifts: litigation rises from 10\% to 36\% of documents while governance and contract notices shrink (Table~\ref{tab:composition}). Both changes are observable without labels being available, which is what allows the monitors to be scored.
 
-\subsection{Metrics}
-We measured performance using four primary metrics: (1) Precision and Recall, widely used in NLP and information retrieval \cite{devlin2019bert, raffel2020t5}; (2) Latency, defined as the time taken from detecting a change to generating a structured summary \cite{reimers2019sbert, lewis2020rag}; (3) User Satisfaction, a qualitative score (1–5) reflecting user trust and perceived usefulness of generated summaries \cite{mitchell2021modelcards, ouyang2022instructgpt}; and (4) Workflow Efficiency, measured as the relative reduction in preparation time compared to manual processes \cite{maynez2020faithfulness, gama2014drift}.
-
-
-\subsection{Quantitative Results}
-Table~\ref{tab:performance} summarizes performance across four key categories. The system achieved consistently high precision and recall while maintaining low latency. Benchmarks were compared against trends in recent LLM evaluations such as GPT-3, GPT-4, and LLaMA-2 \cite{brown2020gpt3, openai2023gpt4, touvron2023llama2}.
 \begin{table}[t]
 \centering
 \small
-%\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccc}
-\hline
-\textbf{Task} & \textbf{Precision} & \textbf{Recall} & \textbf{Latency (s)} \\
-\hline
-Governance Classification & 0.89 & 0.86 & 2.1 \\
-Contract Extraction       & 0.93 & 0.88 & 3.2 \\
-Lawsuit Monitoring        & 0.91 & 0.84 & 2.7 \\
-Asset Categorization      & 0.91 & 0.90 & 1.9 \\
-\hline
+\begin{tabular}{lcccc}
+\toprule
+Month & Governance & Contract & Lawsuit & Asset \\
+\midrule
+2024-07 & 150 & 120 & 40 & 90 \\
+2024-08 & 135 & 105 & 65 & 95 \\
+2024-09 & 115 & 75 & 145 & 65 \\
+\bottomrule
 \end{tabular}
-
-\caption{Performance metrics across categories.}
-\label{tab:performance}
+\caption{Monthly class composition of the 1,200 core documents. Litigation moves from 10\% to 36\% of the corpus in the third month.}
+\label{tab:composition}
 \end{table}
 
+\textbf{Determinism and reproducibility.} The generator is deterministic given its seed (default 20241218) and records the item counts, class and month composition, split sizes and the difficulty and drift settings in \texttt{meta.json}. The first 16 hex characters of the SHA-256 digest of the released data files are \texttt{d9eb0990a3e0bb10} (easy), \texttt{9279e4cfb80ab35b} (medium) and \texttt{0cc37a3ae245f12f} (hard). Regeneration under changed seeds, and a five-seed repetition, are reported in Section~\ref{sec:evaluation-results}.
 
-\subsection{User Study}
-The user study revealed significant improvements in information-access workflows. Participants reported a \textbf{70\% reduction in summary preparation time}, alongside higher trust in evidence-grounded summaries. The average satisfaction score was 4.2 out of 5, with participants noting that they could more easily understand key information in their own language \cite{hu2020xtreme, nllb2022}.
+\textbf{What ``synthetic'' implies.} The corpus consists of generated, not real, legal documents. Its numbers are therefore diagnostic values showing how the pipeline and the monitors respond under controlled conditions; they are not estimates of generalisation to real documents. Repeating the same protocol on an annotated real corpus is stated as future work in Section~\ref{sec:limitations}.
+
+\subsection{Reference Implementation and Metrics}
+The reference implementation is a TF-IDF (word 1--2gram) and logistic-regression pipeline; for comparison we also measure unigrams, character 3--5grams, a linear SVM and complement naive Bayes. The metrics are macro-F1 and accuracy, reported separately for the core-language (English, Korean, French) and stress portions of the test split. Uncertainty is reported with 1,000 bootstrap resamples of the test split, and training and inference times are medians of three repetitions in one environment.
+
+\subsection{Results}\label{sec:evaluation-results}
+Table~\ref{tab:ladder} reports the ladder. Performance decreases monotonically as label salience falls (0.984, 0.830, 0.683), and the ordering survives a five-seed repetition (0.969 $\pm$ 0.010, 0.852 $\pm$ 0.023, 0.688 $\pm$ 0.025). The bootstrap 95\% interval of macro-F1 at medium is [0.773, 0.882]. Low-resource stress documents, in contrast, stay at chance level across all three difficulties (0.180--0.229): a lexical baseline does not transfer to writing systems it never saw, which marks the point at which a multilingual encoder becomes necessary.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Difficulty & $\sigma$ & macro-F1 (EN/KO/FR) & Accuracy & Five seeds, mean $\pm$ s.d. \\
+\midrule
+easy   & 0.95 & 0.984 & 0.983 & 0.969 $\pm$ 0.010 \\
+medium & 0.75 & 0.830 & 0.823 & 0.852 $\pm$ 0.023 \\
+hard   & 0.55 & 0.683 & 0.674 & 0.688 $\pm$ 0.025 \\
+\bottomrule
+\end{tabular}
+\caption{Performance across the difficulty ladder (181 core test documents). On the 120 stress documents macro-F1 is 0.180, 0.229 and 0.189, that is, chance level.}
+\label{tab:ladder}
+\end{table}
 
 \begin{figure}[t]
-    \centering
-    \small
-    \includegraphics[width=0.7\linewidth]{fig-ablation_study.png}
-    \caption{
-    \textbf{Ablation study results.}
-    Removing LLM reasoning significantly decreased classification precision and user satisfaction, underscoring the critical role of semantic interpretation.
-    }
-    \label{fig:ablation}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig-difficulty.png}
+  \caption{Macro-F1 along the label-salience ladder. Core languages decrease monotonically, whereas low-resource stress languages remain at chance level at every difficulty.}
+  \label{fig:difficulty}
 \end{figure}
 
-\subsection{Ablation Study}
-To assess the contribution of LLM reasoning within the LexSense pipeline,
-we conducted an ablation study by removing this component and comparing results
-against the full system. As illustrated in Figure~\ref{fig:ablation},
-the absence of LLM reasoning resulted in a 14\% drop in classification precision
-and a notable decline in user satisfaction scores. These findings highlight the
-critical role of semantic interpretation enabled by LLMs, confirming that
-structured reasoning is indispensable for accurate classification and reliable
-user support \cite{bommasani2021foundation, weidinger2021taxonomy, bender2021stochastic}.
+Table~\ref{tab:perclass} reports per-category performance at medium and Table~\ref{tab:perlang} per language. Governance has high recall (0.983) but low precision (0.670): documents of other categories are absorbed into it, because unsignposted documents push the system towards the majority category. Litigation is the most stable category (precision 1.000, recall 0.868).
 
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Category & Precision & Recall & F1 \\
+\midrule
+Governance & 0.670 & 0.983 & 0.797 \\
+Contract   & 0.941 & 0.711 & 0.810 \\
+Lawsuit    & 1.000 & 0.868 & 0.930 \\
+Asset      & 0.962 & 0.658 & 0.781 \\
+\bottomrule
+\end{tabular}
+\caption{Per-category performance at medium difficulty (181 core test documents).}
+\label{tab:perclass}
+\end{table}
 
-\subsection{Discussion of Results}
-The evaluation demonstrates that the proposed system not only achieves strong accuracy and efficiency but also provides measurable benefits for real-world information-access tasks. By combining quantitative improvements with qualitative trust gains, the framework validates its role as a practical infrastructure for inclusive access to legal and government information \cite{ji2023hallucination, maynez2020faithfulness, weidinger2021taxonomy}.
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Language & Documents & macro-F1 & Portion \\
+\midrule
+English  & 77 & 0.834 & core \\
+French   & 74 & 0.809 & core \\
+Korean   & 30 & 0.801 & core \\
+Spanish  & 40 & 0.183 & stress \\
+Arabic   & 40 & 0.245 & stress \\
+Vietnamese & 40 & 0.242 & stress \\
+\bottomrule
+\end{tabular}
+\caption{Per-language performance at medium difficulty. Stress languages contain no vocabulary seen in training and stay at chance level.}
+\label{tab:perlang}
+\end{table}
 
+\textbf{Error analysis.} Table~\ref{tab:error} separates documents that signpost their category from those that do not. Signposted documents are classified perfectly (accuracy 1.000, $n{=}133$), whereas unsignposted ones reach only 0.333 ($n{=}48$). The ceiling of this pipeline is therefore set by document salience rather than by model capacity. Errors concentrate from minority categories into governance (contract$\rightarrow$governance, 12 items; asset$\rightarrow$governance, 12 items), a bias created by the distractor sentences and the class prior.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{p{4.0cm}p{1.7cm}p{2.2cm}p{2.4cm}}
+\toprule
+Condition & Docs & Accuracy & macro-F1 \\
+\midrule
+Category signposted & 133 & 1.000 & 1.000 \\
+Category not signposted & 48 & 0.333 & 0.129 \\
+\bottomrule
+\end{tabular}
+\caption{Performance decomposed by signposting (medium, core languages).}
+\label{tab:error}
+\end{table}
+
+\textbf{Sensitivity to representation and classifier.} Table~\ref{tab:ablation} varies features and classifier. All variants fall between 0.821 and 0.848, a spread of less than 0.03. Improving the representation does not improve performance, which is consistent with the error analysis: the bottleneck is document salience, not the representation.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lc}
+\toprule
+Configuration & macro-F1 \\
+\midrule
+TF-IDF word 1--2gram + logistic regression (reference) & 0.830 \\
+TF-IDF word unigram + logistic regression & 0.835 \\
+TF-IDF character 3--5gram + logistic regression & 0.848 \\
+TF-IDF word 1--2gram + linear SVM & 0.821 \\
+TF-IDF word 1--2gram + complement naive Bayes & 0.837 \\
+\bottomrule
+\end{tabular}
+\caption{Feature and classifier ablation (medium, core languages); all differences are below 0.03.}
+\label{tab:ablation}
+\end{table}
+
+\textbf{Run time.} Training on 840 documents took about one second (0.87 s in the committed results file) and inference took 0.054 ms per document (0.053--0.067 ms across three repetitions). Because timings depend on machine load (an earlier run measured 3.98 s and 0.081 ms), they should be read as an order of magnitude rather than an absolute value. These numbers describe the reference implementation in the experimental environment (Linux, Python 3.12) and exclude language-model calls and crawling; claims about processing latency are limited to this scope.
 }

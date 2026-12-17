@@ -1,0 +1,7 @@
+main.aux
+main.blg
+main.log
+main.out
+build.log
+__pycache__/
+*.pyc

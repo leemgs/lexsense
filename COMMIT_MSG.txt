@@ -1,0 +1,55 @@
+Select ISFI as venue and rebuild the paper on measured evidence
+
+The previous manuscript reported precision/recall/latency, a 12-participant
+user study, inter-annotator agreement, drift recovery, low-resource results
+and two industrial pilots, but none of those artefacts existed in the
+repository: the released corpus is generated from four title templates and
+four body sentences per class, so the baseline scores 100% and cannot support
+any performance claim.  It also carried a stray ":contentReference" string,
+contradictory participant counts (12 vs 18) and a funding declaration that
+conflicts with the zero-cost publication route.
+
+Venue
+- Chose Information Systems Frontiers (Springer), verified on the publisher's
+  pages: SCIE indexing, hybrid model where the subscription route carries no
+  APC (optional OA GBP 2,490 / USD 3,390 / EUR 2,790), no page charges and no
+  page limit, abstract 100-150 words, author-year alphabetical references.
+  Documented in paper/JOURNAL_SELECTION.md with URLs and quoted terms.
+
+Benchmark and code
+- Add GovSense-1k v2 generator: label-salience ladder (0.95/0.75/0.55) with
+  class-neutral distractors, three-month drift (vocabulary re-terming plus
+  class-mix shift, litigation 10% -> 36%), jurisdiction/language pairing,
+  deterministic seeds and meta.json.  v1 stays only as a code-path smoke test.
+- Add experiments/run_all.py (E1 ladder, E2 feature/classifier ablation,
+  E3 drift and label-free monitors, E4 run time, E5 audit path with injected
+  faults, E6 error analysis and bootstrap, E7 seed sensitivity, E8 drift and
+  PSI-binning sensitivity) writing paper/results/{results.json,RESULTS.md}.
+- Add 24 pytest tests, scripts/reproduce.sh, Dockerfile paths for v2 data, and
+  a .gitignore for caches; drop stale committed bytecode.
+
+Manuscript
+- Rewrite abstract (141 words), introduction, benchmark/evaluation, extended
+  evaluation, discussion, ethics, limitations and conclusion around the
+  measured only: macro-F1 0.984/0.830/0.683 along the ladder, 0.333 accuracy
+  on unsignposted documents, drift 0.893 -> 0.598 with recovery to 0.688,
+  input-side PSI alarming a month before the collapse, one of three injected
+  audit faults detected.
+- Remove every unsupported number, the fabricated pilots, the fake bias-audit
+  table and the stray editor string; state the synthetic scope in the
+  abstract, benchmark section, limitations and declarations.
+- Switch to author-year sn-basic references, fund as "no specific grant",
+  add an AI-use statement, separate design from released implementation in a
+  table, redraw the architecture as vector PDF at print size.
+- Add 33 references (up from 28) with DOIs, all verified through Crossref,
+  arXiv or the publisher page; add the verification and PDF-margin tooling
+  that produce paper/REFERENCE_VERIFICATION.md and a zero-violation check.
+- Build: 22 pages, Overfull \hbox 0, undefined citations/references 0, no
+  content outside the page margins.
+
+Docs
+- paper/DATA_PROVENANCE_REVIEW.md, REVIEWER_ACCEPT_TODO.md (P0/P1/P2),
+  COMPLIANCE_REPORT.md, REPRODUCIBILITY.md, JOURNAL_SELECTION.md,
+  REFERENCE_VERIFICATION.md, plus updated root and code READMEs.
+
+Signed-off-by: Geunsik Lim <leemgs@gmail.com>
