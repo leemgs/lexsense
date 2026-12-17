@@ -47,7 +47,7 @@ the English and Korean versions and `\anonymous` toggles anonymous review.
 | `main.tex` | Document class/packages, section assembly, declarations |
 | `001_title.tex` | Title |
 | `005_author.tex` | Author and affiliation |
-| `010_abstract.tex` | Abstract (141 words, within the 100–150 limit) and keywords (5) |
+| `010_abstract.tex` | Abstract (146 words, within the 100–150 limit) and keywords (5) |
 | `020_introduction.tex` | Problem framing, gap, four contributions, scope statement |
 | `040_background.tex` | Prior approaches, multilingual NLP/LLMs, benchmarks and reproducibility, drift monitoring, research gap |
 | `050_design.tex` | Five-module design, and the mapping between design and released code |

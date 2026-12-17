@@ -7,7 +7,7 @@ https://link.springer.com/journal/10796/how-to-publish-with-us , https://link.sp
 
 | # | 규정(공식) | 현재 원고 | 판정 | 근거/명령 |
 |---|---|---|---|---|
-| 1 | 초록 100–150 단어 | 영문 초록 **141단어** | 충족 | `010_abstract.tex` |
+| 1 | 초록 100–150 단어 | 영문 초록 **146단어** | 충족 | `010_abstract.tex` |
 | 2 | 초록에 정의되지 않은 약어·불명 참조 금지 | 약어 없음(PSI는 본문에서 정의), 인용 없음 | 충족 | `010_abstract.tex` |
 | 3 | 키워드 4–6개 | **5개** | 충족 | `010_abstract.tex` |
 | 4 | Title page: 저자명·소속·이메일 | Geunsik Lim, Sungkyunkwan University, leemgs@g.skku.edu | 충족(전화·팩스는 제출 포털 입력 항목) | `005_author.tex` |

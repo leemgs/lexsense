@@ -43,7 +43,7 @@ Korean version (`\newcommand{\lang}{ko}`) additionally needs `kotex`.
 
 ## Editorial state
 
-- Abstract 141 words (limit 100–150), 5 keywords, author–year references.
+- Abstract 146 words (limit 100–150), 5 keywords, author–year references.
 - 22 pages, `Overfull \hbox` 0, undefined citations/references 0, no page content outside
   the margins.
 - All quantitative claims are measured on the synthetic GovSense-1k v2 benchmark; the

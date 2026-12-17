@@ -79,7 +79,7 @@
 
 - **미지지 수치 제거**: 정밀도/재현율/지연/사용자 연구/κ/드리프트/저자원/파일럿/업무량 감소 수치를 전부 삭제하고 실측값으로 교체(`DATA_PROVENANCE_REVIEW.md`).
 - **재현성 골격**: 생성기 v2, 실험 스크립트 8종, 결과 JSON/MD, 단위 테스트 24개, Dockerfile, `scripts/reproduce.sh`.
-- **초록 규정**: 141단어(100–150 충족), 키워드 5개.
+- **초록 규정**: 146단어(100–150 충족), 키워드 5개.
 - **참고문헌**: 33편 전수 Crossref/arXiv/publisher 검증, DOI 부여, 알파벳순 저자–연도 형식(`sn-basic`).
 - **아트워크**: 아키텍처 그림 벡터 PDF 재작성(기존 100 dpi PNG 대체), 차트 300 dpi PNG.
 - **페이지/폭**: 22쪽, Overfull \hbox 0, PDF 전 페이지 여백 초과 0(`paper/tools/check_pdf.py`).
