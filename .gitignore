@@ -1,1 +1,6 @@
 __pycache__/
+title_page.aux
+title_page.log
+title_page.out
+title_page.spl
+*.spl

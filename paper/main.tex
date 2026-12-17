@@ -1,156 +1,131 @@
-%Version 3.1 December 2024
-% See section 11 of the User Manual for version history
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% https://www.editorialmanager.com/isfi/default2.aspx
-% https://www.springernature.com/gp/authors/campaigns/latex-author-support
-% https://link.springer.com/journal/10796/submission-guidelines
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Information Processing & Management (Elsevier) — submission build
 %
+% Journal facts used for this build, checked on the publisher's own pages
+% (2026-12-18):
+%   * SCIE: Web of Science Core Collection = Science Citation Index Expanded
+%     | Social Sciences Citation Index (Clarivate Master Journal List,
+%     ISSN 0306-4573); also listed in the journal's Guide for Authors
+%     ("ranked by ... Science Citation Index Expanded, Social Sciences
+%     Citation Index, Scopus ...").
+%   * Cost: hybrid journal. Subscription route: "No publication fee charged
+%     to authors" (journal home). APC USD 3,350 applies only to open access.
+%   * No page limit or page charge is stated in the Guide for Authors.
+%   * Abstract <= 250 words, 1-7 keywords, APA 7th references (alphabetical),
+%     double-anonymized review: this file is the ANONYMIZED manuscript; the
+%     author details are in title_page.pdf.
+%   * Template: elsarticle (Elsevier's official LaTeX class).
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Information Systems Frontiers (Springer, SCIE, JCR IF 6.2)
-% - Scope fit: information systems at the interface of technology, policy
-%   and society; AI governance; digital government; socio-technical systems.
-% - Publication cost: hybrid journal. Subscription (non-OA) route carries no
-%   APC and no page charges; the optional Open Choice APC is
-%   GBP 2,490 / USD 3,390 / EUR 2,790.
-%   Source: https://link.springer.com/journal/10796/how-to-publish-with-us
-% - SCIE: https://link.springer.com/journal/10796 -> Journal information (28)
-% - Reference style: author-year (APA 7), alphabetical; hence sn-basic.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[preprint,12pt,authoryear]{elsarticle}
 
-%%\documentclass[referee,sn-basic]{sn-jnl}% referee option: double line spacing
-\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
-
-%%%% Standard Packages
-\usepackage{graphicx}%
-\usepackage{multirow}%
-\usepackage{amsmath,amssymb,amsfonts}%
-\usepackage{amsthm}%
-\usepackage[title]{appendix}%
-\usepackage{xcolor}%
-\usepackage{booktabs}%
-
-%% ------------- Author packages ----------------------
-\usepackage{natbib} % author-year citations (journal requirement)
-\usepackage{ifthen}  % conditional compilation
-
-% How to separate languages (e.g., ko, en) for paper writing
-\newcommand{\lang}{en} % Language: ko or en
-\newcommand{\anonymous}{false} % Author: true or false
-
-% Korean typesetting is only needed for the Korean variant of the manuscript;
-% the submitted (English) version must compile with pdflatex alone.
-\ifthenelse{\equal{\lang}{ko}}{\usepackage{kotex}}{}
-
-% Hyperlinks
+%%%% Standard packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
 \usepackage{hyperref}
 
-% The reference URLs print in blue so that every citation can be clicked and
-% checked before submission; set colorlinks=false for the camera-ready copy.
+% Long file paths and command names occur in the text; allow a little extra
+% stretch so that every line stays inside the text block (Overfull hbox = 0).
+\setlength{\emergencystretch}{3em}
+
+% Reference URLs print in blue so that every citation can be clicked and
+% checked before submission; set colorlinks=false for a camera-ready copy.
 \hypersetup{
-  colorlinks   = true,
-  urlcolor     = blue,
-  linkcolor    = black,
-  citecolor    = black
+  colorlinks = true,
+  urlcolor   = blue,
+  linkcolor  = black,
+  citecolor  = black
 }
 
-\pagestyle{plain}
-%% ------------- Author packages end ------------------
-
-%% as per the requirement new theorem styles can be included as shown below
-\theoremstyle{thmstyleone}%
-\newtheorem{theorem}{Theorem}%
-\newtheorem{proposition}[theorem]{Proposition}%
-
-\theoremstyle{thmstyletwo}%
-\newtheorem{example}{Example}%
-\newtheorem{remark}{Remark}%
-
-\theoremstyle{thmstylethree}%
-\newtheorem{definition}{Definition}%
-
-\raggedbottom
-%%\unnumbered% uncomment this for unnumbered level heads
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
 
 \begin{document}
 
-% Article: Title
-\input{./001_title.tex}
+\begin{frontmatter}
 
-% Article: Author
-\input{./005_author.tex}
+\input{001_title.tex}
 
-% Article: Abstract
-\input{./010_abstract.tex}
+\begin{abstract}
+\input{010_abstract.tex}
+\end{abstract}
 
-\maketitle
+\input{011_keywords.tex}
 
-% Article: Introduction
-\section{Introduction}\label{sec:introduction}
-\input{./020_introduction.tex}
+\end{frontmatter}
 
-% Article: Background
+\input{020_introduction.tex}
+
 \section{Background and Related Work}\label{sec:background}
-\input{./040_background.tex}
+\input{040_background.tex}
 
-% Article: Design
 \section{LexSense: Design and Implementation}\label{sec:lexsense}
-\input{./050_design.tex}
+\input{050_design.tex}
 
-% Article: Benchmark and evaluation
 \section{Benchmark and Evaluation}\label{sec:evaluation}
-\input{./065_evaluation.tex}
+\input{065_evaluation.tex}
 
 \section{Extended Evaluation: Drift, Monitors and Auditability}\label{sec:extended}
-\input{./067_extended_evaluation.tex}
+\input{067_extended_evaluation.tex}
 
-% Article: Discussion
 \section{Discussion}\label{sec:discussion}
-\input{./070_discussion.tex}
+\input{070_discussion.tex}
 
-% Article: ethical and societal impact
 \section{Ethical and Societal Impact}\label{sec:ethics}
-\input{./075_ethical_impact.tex}
+\input{075_ethical_impact.tex}
 
-% Article: Limitations and Future Directions
 \section{Limitations and Future Directions}\label{sec:limitations}
-\input{./085_limitation.tex}
+\input{085_limitation.tex}
 
-% Article: Conclusion
 \section{Conclusion}\label{sec:conclusion}
-\input{./090_conclusion.tex}
+\input{090_conclusion.tex}
 
-\backmatter
+\section*{CRediT authorship contribution statement}
+The sole author is responsible for all CRediT roles: Conceptualization, Data
+curation, Formal analysis, Investigation, Methodology, Software, Validation,
+Visualization, Writing -- original draft, and Writing -- review and editing.
+The named statement appears on the title page.
 
-\bmhead{Acknowledgements}
-The author would like to thank Seungkeun Lee, Jaewon Kim, Chanwoo Choi, Inki Dae, HyoYoung Kim, and Dongseob Park for their constructive comments and valuable feedback that improved this work.
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
 
-\section*{Declarations}
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
 
-\bmhead{Ethics approval and consent to participate}
-Not applicable. This research did not involve human participants, animal experiments, or personal data requiring ethics committee approval. The corpus used in this study is generated by the released script and contains no real personal information.
+\section*{Data availability}
+The benchmark generator, the reference implementation, the experiment scripts
+that produce every number in this paper, and the machine-readable result files
+are openly available in a public project repository. The corpus is regenerated
+deterministically from a seed by
+\path{python -m lexsense.ingest.generator_govsense2 --out <dir> --difficulty <level>},
+and all reported results are reproduced with
+\path{python experiments/run_all.py}; the repository therefore holds the
+data, code and protocols needed to reproduce the study. The repository URL is
+given on the title page, withheld here to preserve anonymized review.
 
-\bmhead{Consent for publication}
-Not applicable.
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used generative AI assistants
+to support language editing, code scaffolding and the preparation of tables
+from the measured result files. All numerical results were produced by
+executing the released scripts. After using these tools, the author reviewed
+and edited the content as needed and takes full responsibility for the content
+of the published article.
 
-\bmhead{Availability of data and materials}
-The generated benchmark, the reference implementation, the experiment scripts that produce every number in this paper, and the machine-readable result files are publicly available in the project repository:
-\url{https://github.com/leemgs/lexsense}. The corpus can be regenerated deterministically with
-\texttt{python -m lexsense.ingest.generator\_govsense2 --out <dir> --difficulty <level>};
-the reported results are reproduced with \texttt{python experiments/run\_all.py}.
-
-\bmhead{Competing interests}
-The author declares that there are no competing financial or non-financial interests that could have appeared to influence the work reported in this paper.
-
-\bmhead{Funding}
-This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors. The work was carried out independently of any sponsoring body, which had no role in the design of the study, data collection, analysis, interpretation, or manuscript writing.
-
-\bmhead{Author contributions}
-Geunsik Lim conceived the research, designed the framework and the benchmark protocol, implemented the reference software, conducted the experiments, analysed the results, and wrote the manuscript. The author approved the final version of the manuscript and agrees to be accountable for all aspects of the work.
-
-\bmhead{Use of generative AI tools}
-Generative AI assistants were used to support language editing, code scaffolding, and the preparation of tables from the measured result files. All numerical results were produced by executing the released scripts, and the author reviewed and verified every reported value and takes full responsibility for the content of the manuscript.
-
-% Article: Reference
-\input{./095_reference.tex}
+% Reference list: generated from reference-data.bib (APA 7th style) by
+% tools/make_references.py.
+\input{095_references.tex}
 
 \end{document}

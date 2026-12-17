@@ -1,0 +1,72 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Title page — Information Processing & Management (Elsevier)
+%
+% The journal uses double-anonymized peer review: the title page with all
+% author details is uploaded as a separate file, and main.tex carries the
+% anonymized manuscript.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{LexSense: A Reproducible Framework and Diagnostic Benchmark for Multilingual Access to Legal and Government Information}
+
+\author[1]{Geunsik Lim\corref{cor1}}
+\ead{leemgs@g.skku.edu}
+
+\affiliation[1]{organization={Department of Electrical and Computer Engineering, Sungkyunkwan University},
+  addressline={2066, Seobu-ro, Jangan-gu},
+  city={Suwon},
+  postcode={16419},
+  state={Gyeonggi-do},
+  country={South Korea}}
+
+\cortext[cor1]{Corresponding author. Full postal address: Department of Electrical and Computer Engineering, Sungkyunkwan University, 2066 Seobu-ro, Jangan-gu, Suwon 16419, Gyeonggi-do, South Korea. E-mail address: leemgs@g.skku.edu (G. Lim).}
+
+% Elsevier asks for the title page as a separate file under double-anonymized
+% review; no abstract is repeated here because it is part of the anonymized
+% manuscript.
+
+\end{frontmatter}
+
+\section*{Acknowledgements}
+The author thanks Seungkeun Lee, Jaewon Kim, Chanwoo Choi, Inki Dae, HyoYoung
+Kim, and Dongseob Park for their constructive comments and valuable feedback
+that improved this work.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Geunsik Lim:} Conceptualization, Data curation, Formal analysis,
+Investigation, Methodology, Software, Validation, Visualization,
+Writing -- original draft, Writing -- review and editing.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The benchmark generator, the reference implementation, the experiment scripts
+and the machine-readable result files are openly available at
+\url{https://github.com/leemgs/lexsense}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used generative AI assistants
+to support language editing, code scaffolding and the preparation of tables
+from the measured result files. All numerical results were produced by
+executing the released scripts. After using these tools, the author reviewed
+and edited the content as needed and takes full responsibility for the content
+of the published article.
+
+\end{document}

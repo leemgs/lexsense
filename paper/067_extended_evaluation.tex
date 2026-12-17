@@ -1,116 +1,3 @@
-\ifthenelse{\equal{\lang}{ko}}{%
-\subsection{개념 드리프트와 모니터}
-규제 환경은 시간에 따라 변한다. 이 절은 (i) 어휘 재명명과 범주 구성 이동이 성능을 얼마나 떨어뜨리는지, (ii) 라벨 없이 계산 가능한 모니터가 그 하락을 사전에 탐지하는지, (iii) 재학습이 성능을 얼마나 회복시키는지를 측정한다. 기준 시점인 2024년 7월 코퍼스로 학습한 모델을 8월과 9월 데이터에 적용했다(표~\ref{tab:drift}).
-
-\begin{table}[htbp]
-\centering
-\small
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccp{1.7cm}p{1.6cm}p{1.5cm}}
-\toprule
-월 & 건수 & macro-F1 & 특징 PSI(PC1) & 신뢰도 PSI & 예측 라벨 PSI \\
-\midrule
-2024-07 & 400 & 0.893 & 0.000 (안정) & 0.000 (안정) & 0.000 (안정) \\
-2024-08 & 400 & 0.791 & 0.270 (경보) & 0.076 (안정) & 0.009 (안정) \\
-2024-09 & 400 & 0.598 & 0.129 (주의) & 1.619 (경보) & 0.074 (안정) \\
-\bottomrule
-\end{tabular}
-\caption{7월 학습 모델의 월별 성능과 라벨 없는 드리프트 모니터. 임계값은 PSI $<$0.1 안정, $0.1\le$PSI$<$0.2 주의, PSI$\ge$0.2 경보로 고정했다.}
-\label{tab:drift}
-\end{table}
-
-성능은 0.893에서 0.598로 떨어졌다(9월, $-0.295$). 이 하락은 두 요인이 겹친 결과다. 어휘 재명명은 3개월 차 문서의 70\%에 적용되어 학습 시절의 단어-범주 연관을 무효화하고, 범주 구성 이동은 소송 비중을 10\%에서 36\%로 끌어올려 학습 시절의 사전 분포를 어긋나게 한다.
-
-모니터의 반응은 서로 달랐다. \textbf{특징 PSI}는 8월에 이미 0.270으로 경보 수준에 도달했고, 9월에는 0.129로 주의 수준으로 내려왔다. 8월 시점에는 성능 하락이 0.10에 그쳤으므로, 특징 PSI는 성능 붕괴보다 한 달 앞서 신호를 주었다. 반면 \textbf{신뢰도 PSI}는 8월에 0.076(안정)으로 반응하지 않다가 9월에 1.619로 급등했는데, 이는 이미 성능이 무너진 뒤다. \textbf{예측 라벨 분포 PSI}는 두 달 모두 안정으로 판정했다. 모델의 출력 분포는 범주 구성 변화에 둔감하게 유지되었기 때문이며, 이는 자기 출력을 감시하는 지표의 순환성을 보여준다.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\linewidth]{fig-concept_drift.png}
-\caption{드리프트 하의 성능 하락과 재학습 회복(월별 macro-F1). 회색 사각형은 9월 데이터로 학습한 상한값이다.}
-\label{fig:drift}
-\end{figure}
-
-\textbf{재학습 회복.} 7--8월 데이터로 재학습하면 9월 성능이 0.688로 회복된다($+0.089$). 9월 데이터로 학습한 상한값 0.851에는 미치지 못하는데, 이는 두 달 치 데이터만으로는 새 용어 체계를 충분히 관찰하지 못하기 때문이다. 운영 관점의 시사점은 분명하다. 재학습 주기는 성능 하락의 크기(여기서는 한 달에 약 0.10)와 모니터의 경보 시점을 함께 보고 정해야 하며, 경보가 울린 뒤 다음 주기에 재학습하는 절차가 필요하다.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\linewidth]{fig-drift_monitors.png}
-\caption{세 가지 라벨 없는 모니터의 PSI(기준: 2024-07). 점선은 주의(0.1), 점선은 경보(0.2) 임계값이다.}
-\label{fig:monitors}
-\end{figure}
-
-\textbf{드리프트 강도와 구간화 민감도.} 표~\ref{tab:driftsens}는 주입 강도를 바꾼 결과다. 재명명 비율이 0.3, 0.7, 1.0일 때 성능 하락은 각각 $-0.180$, $-0.295$, $-0.417$로 강도에 비례한다. 같은 표는 PSI 값이 구간 수에 따라 달라진다는 점을 보여준다. 재명명 비율 0.7에서 특징 PSI는 5구간 0.069, 10구간 0.129, 20구간 0.200으로, 같은 데이터가 ``안정''에서 ``경보''까지 이동한다. 따라서 PSI 임계값을 인용할 때는 구간 수와 기준 분포를 함께 명시해야 하며, 이 논문은 10구간을 기본값으로 고정했다.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{cccccc}
-\toprule
-재명명 비율 & 1개월 F1 & 3개월 F1 & 변화 & PSI(5구간) & PSI(10/20구간) \\
-\midrule
-0.3 & 0.893 & 0.713 & $-0.180$ & 0.069 & 0.139 / 0.259 \\
-0.7 & 0.893 & 0.598 & $-0.295$ & 0.069 & 0.129 / 0.200 \\
-1.0 & 0.893 & 0.476 & $-0.417$ & 0.071 & 0.243 / 0.292 \\
-\bottomrule
-\end{tabular}
-\caption{드리프트 강도와 PSI 구간화에 따른 민감도. PSI는 특징 공간 1주성분에 대해 계산했다.}
-\label{tab:driftsens}
-\end{table}
-
-\subsection{근거 연결 보고와 사실성 감사}
-보고 모듈은 모든 분류 결과에 출처 URL과 근거 구간을 붙여 구조화 보고서를 만든다. 감사 절차는 세 축으로 정식화했다: (i) \emph{출처 정렬} — 요약의 각 문장은 최소 하나의 근거 구간과 대응해야 한다; (ii) \emph{주장 검증} — 의미 동치 판정과 수치·날짜 일관성 검사; (iii) \emph{최소 인간 개입} — 신뢰도가 낮은 문장만 검토 큐에 넣는다.
-
-\begin{equation}
-\mathrm{PSI}=\sum_{b\in \mathcal{B}}\left(\hat{p}_b-\hat{q}_b\right)\ln\frac{\hat{p}_b}{\hat{q}_b},
-\label{eq:psi}
-\end{equation}
-여기서 $\hat{p}_b$와 $\hat{q}_b$는 기준 시점과 현재 시점의 $b$번째 구간 비율이다.
-
-공개 구현의 감사기는 문장 길이와 근거 구간 존재 여부만 본다. 평가 분할 301건에서 생성된 602개 문장은 모두 ``통과''로 판정되었다. 이 판정이 실제 오류를 잡는지 확인하기 위해 세 가지 오류를 주입했다(표~\ref{tab:auditcontrol}). 결과는 1/3 탐지다. 근거가 아예 없는 문장은 잡아내지만, 근거와 모순되는 수치나 의미적으로 거짓인 짧은 문장은 통과시킨다.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{4.4cm}p{2.2cm}p{1.5cm}}
-\toprule
-주입 오류 & 감사 판정 & 탐지 \\
-\midrule
-수치 불일치(근거에 없는 금액) & 통과 & 아니오 \\
-근거 누락(근거 구간 없음) & 검토 대기 & 예 \\
-의미적 거짓(짧은 허위 주장) & 통과 & 아니오 \\
-\bottomrule
-\end{tabular}
-\caption{감사 스텁의 주입 오류 탐지 결과(3건 중 1건).}
-\label{tab:auditcontrol}
-\end{table}
-
-이 결과는 감사 절차의 필요조건을 보여준다. 길이·존재 기반 규칙은 형식적 정렬만 보장하며, 사실성을 보장하려면 의미 동치 판정(NLI)과 수치·날짜 대조가 필수다. 표~\ref{tab:error-matrix}는 이 요구사항을 오류 유형별 완화 전략으로 정리한다. \S\ref{sec:limitations}에서 이들을 구현 요구사항(P1)으로 분리한다.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{사실성 감사의 오류 유형과 요구되는 완화 전략.}
-\label{tab:error-matrix}
-\begin{tabular}{p{0.26\linewidth}p{0.68\linewidth}}
-\toprule
-오류 유형 & 완화 전략 \\
-\midrule
-출처 누락·오인용 & 인용 필수 규칙, 신뢰도 자동 하향 \\
-수치·날짜 불일치 & 정규식 추출과 엄격한 일치·범위 검사 \\
-관할권 오해석 & 관할권 메타데이터 필수화, 사전 기반 중의성 제거 \\
-과잉·과소 요약 & 길이 제약과 슬롯(누가/무엇을/언제) 채우기 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{프라이버시 설계.} 감사·모니터 로그는 최소 정보만 저장하고, 개인식별정보 마스킹, 역할 기반 접근 제어, 근거 구간 해시를 적용한다. 이는 책임성을 유지하면서도 개인정보 노출을 줄이기 위한 요구사항이며, 공개 구현에서는 로그 스키마 수준으로만 반영되어 있다.
-
-
-
-}{%
 \subsection{Concept Drift and Monitors}
 Regulatory environments change over time. This section measures (i) how much vocabulary re-terming and class-mix shift degrade performance, (ii) whether label-free monitors detect the degradation in advance, and (iii) how much retraining recovers. A model trained on the July 2024 corpus was applied to August and September data (Table~\ref{tab:drift}).
 
@@ -119,7 +6,7 @@ Regulatory environments change over time. This section measures (i) how much voc
 \small
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccp{1.8cm}p{1.7cm}p{1.7cm}}
+\begin{tabular}{lcc>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.7cm}}
 \toprule
 Month & Docs & macro-F1 & Feature PSI (PC1) & Confidence PSI & Label-share PSI \\
 \midrule
@@ -185,7 +72,7 @@ The audit implementation shipped in the repository inspects only sentence length
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{4.4cm}p{2.2cm}p{1.5cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.5cm}}
 \toprule
 Injected fault & Audit verdict & Detected \\
 \midrule
@@ -206,7 +93,7 @@ The result states a requirement rather than a result: length- and presence-based
 \setlength{\tabcolsep}{4pt}
 \caption{Error types and the mitigation required for factuality auditing.}
 \label{tab:error-matrix}
-\begin{tabular}{p{0.25\linewidth}p{0.66\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}}
 \toprule
 Error type & Required mitigation \\
 \midrule
@@ -219,4 +106,3 @@ Over- or under-summarisation & Length constraints and slot filling (who/what/whe
 \end{table}
 
 \paragraph{Privacy by design.} Audit and monitor logs store minimal information, with masking of personal identifiers, role-based access control and hashed evidence spans. This is a requirement for accountability without exposure; in the public implementation it exists at the level of the log schema only.
-}

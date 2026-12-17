@@ -1,36 +1,5 @@
-\ifthenelse{\equal{\lang}{ko}}{%
-\subsection{측정이 확립하는 것}
-세 가지 결과가 정보시스템 연구와 실무에 직접적인 함의를 갖는다.
-
-\textbf{첫째, 성능의 상한은 문서의 명시도가 결정한다.} 범주를 표시한 문서는 정확도 1.000으로 분류되었고, 표시하지 않은 문서는 0.333이었다. 특징과 분류기를 바꾼 소거에서도 차이는 0.03 이내였다. 이는 규제 모니터링 시스템의 품질을 논할 때 모델 선택보다 \emph{입력 문서의 정보 구조}가 더 큰 지렛대라는 뜻이다. 조직이 공지 템플릿에 범주·관할권·시행일 메타데이터를 붙이는 일은 모델 교체보다 적은 비용으로 더 큰 효과를 낼 수 있다.
-
-\textbf{둘째, 드리프트 감시는 입력 측에서 시작해야 한다.} 특징 PSI는 성능이 0.10 하락한 8월에 이미 경보 수준이었고, 신뢰도 PSI는 성능이 0.30 하락한 9월에야 반응했다. 예측 라벨 분포는 두 달 모두 안정으로 판정했는데, 모델의 출력 분포는 범주 구성 변화에 둔감하기 때문이다. 자기 출력을 감시하는 지표는 순환적이며, 입력 분포와 출력 품질을 함께 보는 절차가 필요하다.
-
-\textbf{셋째, 절차적 정렬은 사실성을 보장하지 않는다.} 근거 구간이 붙어 있다는 사실은 문장이 참이라는 뜻이 아니다. 길이 기반 감사는 주입된 세 오류 중 하나만 잡았다. 감사 절차를 표방하는 시스템이라면 의미 동치 판정과 수치·날짜 대조를 실제로 수행해야 하며, 그렇지 않으면 ``근거 연결''은 형식적 표식에 그친다.
-
-\subsection{정보시스템 연구에 대한 함의}
-\textbf{평가 조건을 일급 산출물로 다루기.} 본 연구는 벤치마크를 데이터가 아니라 \emph{조건의 선언}으로 정의했다. 라벨 명시도와 드리프트 강도는 데이터와 함께 공개되어, 다른 연구자가 같은 조건에서 다른 모델을 비교할 수 있다. 정보시스템 연구에서 시스템 논문의 재현성 문제가 반복적으로 지적되어 온 만큼 \citep{pineau2021reproducibility}, 이러한 ``조건 명세형'' 벤치마크는 비교 가능성을 높이는 실용적 방법이 된다.
-
-\textbf{모니터링을 사회기술적 과정으로 보기.} 규제 모니터링은 조직이 외부 환경 변화를 감지하고 대응하는 정보 처리 과정이다 \citep{gama2014drift}. 본 연구의 결과는 그 과정이 (i) 문서의 정보 구조, (ii) 어휘의 시간적 변화, (iii) 범주 구성의 이동이라는 세 층위에서 실패할 수 있음을 보여준다. 각 층위는 서로 다른 모니터와 다른 대응(메타데이터 강화, 재학습, 검토 인력 배치)을 요구하므로, 단일 지표로 관리하려는 설계는 취약하다.
-
-\textbf{책임성을 설계 속성으로 다루기.} 근거 연결과 감사 로그는 사후 설명의 수단이 아니라 시스템 요구사항이다. 본 연구는 그 요구사항을 측정 가능한 형태(탐지율, 정렬률)로 바꾸는 출발점을 제공한다 \citep{mitchell2019modelcards}.
-
-\subsection{실무에 대한 함의}
-\begin{itemize}
-\item \textbf{모니터링 지표}: 입력 특징 분포의 PSI(구간 수와 기준 분포를 문서화), 신뢰도 분포, 범주 구성 이동을 함께 본다. 하나의 지표로 판단하지 않는다.
-\item \textbf{재학습 주기}: 월별 성능 하락폭(본 실험에서 약 0.10)과 경보 시점을 기준으로 결정하고, 고정 달력보다 경보 후 첫 주기 재학습을 우선한다.
-\item \textbf{로그}: 판단의 근거 구간, 신뢰도, 검토 결과를 남긴다. 감사 가능성은 사후에 만들 수 없다.
-\item \textbf{약속의 범위}: 분류 결과를 컴플라이언스 판단으로 제시하지 않는다. 본 프레임워크의 목표는 판단 대체가 아니라 접근성 지원이다.
-\end{itemize}
-
-\subsection{타당성 위협}
-\textbf{구성 타당성.} 코퍼스는 합성이며, 문서의 언어는 템플릿 수준으로 제한된다. 실데이터의 문체·길이·중의성 분포를 재현하지 못한다. 따라서 여기의 수치는 실데이터 성능의 추정치가 아니다. \textbf{내적 타당성.} 난이도와 드리프트는 생성기 매개변수로 통제되므로 원인 귀속이 명확한 대신, 그 효과 크기는 생성기 설계에 의존한다(예: 교란 문장 수, 재명명 비율). \textbf{외적 타당성.} 핵심 언어는 세 개이며, 저자원 스트레스 언어는 어휘 기반 기준선이 전이되지 않음을 보여줄 뿐 실제 다국어 모델의 성능을 대표하지 않는다. \textbf{통계적 결론.} 부트스트랩 구간은 평가 분할 내부의 변동만 반영하며, 시드 간 변동은 별도로 보고했다(5개 시드). 코퍼스 계열이 하나이므로 상위 수준의 일반화 주장은 하지 않는다. \textbf{인간 요인.} 사용자 연구를 수행하지 않았으므로, 비전문가의 이해도나 신뢰에 대한 주장도 하지 않는다.
-
-
-
-}{%
 \subsection{What the Measurements Establish}
-Three results carry direct implications for information systems research and practice.
+Three results carry direct implications for research and practice in information access.
 
 \textbf{First, the ceiling is set by document salience.} Documents that signpost their category were classified with accuracy 1.000, whereas unsignposted ones reached 0.333, and varying features and classifiers moved the result by less than 0.03. The quality of a regulatory monitoring system therefore depends more on the information structure of the incoming document than on model choice. Adding category, jurisdiction and effective-date metadata to a notice template is cheaper than replacing a model and, on this evidence, has larger leverage.
 
@@ -38,7 +7,7 @@ Three results carry direct implications for information systems research and pra
 
 \textbf{Third, formal alignment does not guarantee factuality.} The presence of an evidence span does not make a sentence true. The length-based audit caught one of three injected faults. A system that claims an audit procedure must actually perform semantic equivalence checking and numeric or date comparison; otherwise ``evidence-linked'' remains a formal label.
 
-\subsection{Implications for Information Systems Research}
+\subsection{Implications for Information Access Research}
 \textbf{Evaluation conditions as a first-class artefact.} This study defines a benchmark not as data but as a declaration of conditions. Label salience and drift strength are released together with the corpus, so that other researchers can compare different models under the same conditions. Given the reproducibility concern repeatedly raised for systems papers in information systems \citep{pineau2021reproducibility}, such condition-specifying benchmarks are a practical route to comparability.
 
 \textbf{Monitoring as a socio-technical process.} Regulatory monitoring is an information-processing process through which organisations detect and respond to environmental change \citep{gama2014drift}. Our results show that the process can fail at three layers: the information structure of documents, the temporal change of vocabulary, and the shift in class composition. Each layer calls for a different monitor and a different response (metadata strengthening, retraining, review capacity), so a design that manages the process with a single indicator is fragile.
@@ -55,4 +24,3 @@ Three results carry direct implications for information systems research and pra
 
 \subsection{Threats to Validity}
 \textbf{Construct validity.} The corpus is synthetic and its documents are templated; it does not reproduce the style, length and ambiguity distribution of real documents, so the reported values are not estimates of real-world performance. \textbf{Internal validity.} Difficulty and drift are controlled generator parameters, which makes causal attribution clean at the price of effect sizes that depend on generator design (number of distractors, re-terming rate). \textbf{External validity.} Three core languages are covered, and the low-resource stress set shows only that a lexical baseline does not transfer; it does not represent what a multilingual model would achieve. \textbf{Statistical conclusion.} Bootstrap intervals reflect variation inside the test split only, while seed variation is reported separately over five seeds; with a single corpus family, no higher-level generalisation is claimed. \textbf{Human factors.} No user study was conducted, so no claim is made about comprehension or trust among non-experts.
-}

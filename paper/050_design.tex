@@ -1,58 +1,3 @@
-\ifthenelse{\equal{\lang}{ko}}{%
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig-system_architecture.pdf}
-  \caption{\textbf{LexSense 시스템 아키텍처.} 탐지, 수집, 분석, 보고, 시각화의 다섯 모듈이 하나의 파이프라인을 이루며, 각 모듈은 독립적으로 교체 가능하다.}
-  \label{fig:architecture}
-\end{figure}
-
-설계 목표는 세 가지다: (1) \textbf{다국어 포용성} — 서로 다른 언어의 시민이 자신의 언어로 공공 정보에 접근할 수 있도록 한다 \citep{conneau2020xlmr, xue2021mt5}; (2) \textbf{근거 기반 신뢰성} — 요약과 판단을 원문 근거 구간에 연결해 사후 검증이 가능하게 한다 \citep{lewis2020rag, maynez2020faithfulness}; (3) \textbf{감사 가능한 투명성} — 비전문가가 읽을 수 있는 구조화된 출력과, 시스템이 남긴 판단 흔적을 함께 제공한다 \citep{mitchell2019modelcards}.
-
-\subsection{시스템 아키텍처}
-그림~\ref{fig:architecture}은 다섯 모듈의 역할을 보여준다.
-~\\
-\textbf{1) 변화 탐지기(Change Detector):} 정부 포털, 법령·판례 데이터베이스, 공공 공지, 뉴스 매체를 주기적으로 폴링해 신규·개정 문서를 식별하고 후속 분석을 촉발한다 \citep{gama2014drift, niklaus2023multilegal}.
-~\\
-\textbf{2) 수집기(Collector):} API 기반 수집과 적응형 스크래핑을 병행해 이질적 출처의 문서를 정규화된 레코드(제목, 본문, 관할권, 언어, 타임스탬프, 출처 URL)로 변환한다 \citep{nllb2022}.
-~\\
-\textbf{3) 분석 모듈(Analysis):} 다국어 전처리, 범주 분류, 근거 구간 추출을 수행한다. 범주 체계는 거버넌스·계약·소송·자산의 네 가지로 고정하고, 언어 간 전이를 위해 다국어 인코더를 사용할 수 있도록 인터페이스를 분리했다 \citep{devlin2019bert, conneau2020xlmr}.
-~\\
-\textbf{4) 보고기(Reporter):} 분류 결과와 근거 구간을 묶어 구조화된 보고서(범주, 신뢰도, 관할권, 언어, 출처, 근거)를 생성하고, 선택적으로 LLM을 호출해 평이한 언어 요약을 붙인다 \citep{openai2023gpt4, lewis2020rag}. 생성된 요약은 사실성 감사 절차를 통과해야 외부로 나간다 \citep{ji2023hallucination}.
-~\\
-\textbf{5) 시각화 및 인터페이스(Interface):} 대시보드 형태로 범주별 변화량, 근거 링크, 검토 대기 항목을 제시한다 \citep{mitchell2019modelcards, ouyang2022instructgpt}.
-
-\subsection{설계 기술과 공개 구현의 범위}
-설계와 공개 코드는 동일하지 않다. 리뷰어와 재사용자가 혼동하지 않도록 표~\ref{tab:modules}에 모듈별 구현 범위를 명시한다. 공개 저장소에는 분석 모듈의 어휘 기반 기준선, 보고 모듈의 구조화 출력과 길이 기반 감사 스텁, 벤치마크 생성기, 단위 테스트가 포함된다. 반면 운영 환경의 분산 크롤러, LLM 호출부, 대시보드는 조직 내부 배포에 속하므로 공개 범위에서 제외하며, 본 논문은 이들에 대한 성능을 주장하지 않는다.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{1.9cm}p{3.9cm}p{5.0cm}}
-\toprule
-모듈 & 책임 & 공개 저장소의 구현 상태 \\
-\midrule
-변화 탐지 & 신규·개정 문서 식별, 후속 처리 촉발 & 설계 수준(스케줄러 훅만 정의) \\
-수집 & 출처 정규화, 레코드 스키마 & 설계 수준 + 합성 코퍼스 생성기(재현용) \\
-분석 & 전처리, 범주 분류, 근거 구간 & \texttt{src/lexsense/}(전처리, 분류 기준선, 근거 필드) 구현 \\
-보고 & 구조화 보고서, 요약, 사실성 감사 & 구조화 보고서·길이 기반 감사 스텁 구현, LLM 요약은 인터페이스만 \\
-시각화 & 대시보드, 검토 큐 & 설계 수준 \\
-\bottomrule
-\end{tabular}
-\caption{설계 모듈과 공개 구현의 대응. 본 논문의 실험은 ``구현''으로 표시된 범위만 사용한다.}
-\label{tab:modules}
-\end{table}
-
-\subsection{구현 세부사항}
-공개 구현은 마이크로서비스로 분해 가능한 단일 Python 패키지로 구성된다. \textbf{전처리}는 유니코드 비가시 문자 제거와 공백 정규화를 수행하고, \textbf{분류}는 TF-IDF와 선형 분류기의 파이프라인으로 제공된다. \textbf{근거 연결}은 각 레코드의 근거 구간 필드를 보고서에 그대로 전달하며, \textbf{감사}는 문장 길이와 근거 존재 여부로 검토 대기 여부를 결정하는 스텁이다. \textbf{재현성}을 위해 Dockerfile, 의존성 고정, 데이터 생성기, 실험 스크립트, 단위 테스트를 함께 공개한다 \citep{pineau2021reproducibility}.
-
-\subsection{설계 원칙}
-\textbf{(1) 모듈성} — 각 모듈은 교체 가능하며, 새 모델이나 새 출처를 추가해도 하류 인터페이스가 유지된다 \citep{devlin2019bert, conneau2020xlmr}. \textbf{(2) 근거 우선} — 요약·분류 결과는 항상 출처와 근거 구간을 동반하며, 근거가 없으면 검토 대기로 표시된다 \citep{lewis2020rag, maynez2020faithfulness}. \textbf{(3) 감사 가능성} — 사람이 읽을 수 있는 구조화 출력과 기계가 검증할 수 있는 로그를 동시에 남긴다 \citep{mitchell2019modelcards, weidinger2021taxonomy}. 이 원칙들은 기능 목록이 아니라 평가 항목으로 이어지며, \S\ref{sec:evaluation}--\S\ref{sec:extended}에서 각 원칙이 실제로 측정되는 방식을 정의한다.
-
-
-
-}{%
-
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{fig-system_architecture.pdf}
@@ -64,15 +9,20 @@ The design pursues three goals: (1) \textbf{multilingual inclusiveness}, so that
 
 \subsection{System Architecture}
 Figure~\ref{fig:architecture} shows the role of the five modules.
-~\\
+
+
 \textbf{1) Change detector:} polls government portals, statute and case-law databases, public notices and news outlets, identifies new or amended documents, and triggers downstream analysis \citep{gama2014drift, niklaus2023multilegal}.
-~\\
+
+
 \textbf{2) Collector:} combines API-based ingestion with adaptive scraping to normalise heterogeneous sources into a record schema (title, body, jurisdiction, language, timestamp, source URL) \citep{nllb2022}.
-~\\
+
+
 \textbf{3) Analysis module:} performs multilingual preprocessing, category classification and evidence-span extraction. The taxonomy is fixed at four categories---governance, contract, lawsuit and asset---and the interface is separated so that a multilingual encoder can replace the lexical baseline for cross-lingual transfer \citep{devlin2019bert, conneau2020xlmr}.
-~\\
+
+
 \textbf{4) Reporter:} assembles a structured report (category, confidence, jurisdiction, language, source, evidence) from the classification and the evidence spans, and optionally calls a language model for a plain-language summary \citep{openai2023gpt4, lewis2020rag}. Generated summaries must pass a factuality-audit procedure before they leave the system \citep{ji2023hallucination}.
-~\\
+
+
 \textbf{5) Interface:} presents category-level change, evidence links and a review queue in a dashboard \citep{mitchell2019modelcards, ouyang2022instructgpt}.
 
 \subsection{What the Design Describes versus What the Release Implements}
@@ -82,7 +32,7 @@ The design and the public code are not the same thing. To prevent reviewers and 
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{1.9cm}p{3.9cm}p{5.0cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{5.3cm}}
 \toprule
 Module & Responsibility & Status in the public repository \\
 \midrule
@@ -102,4 +52,3 @@ The public implementation is a single Python package that can be decomposed into
 
 \subsection{Design Principles}
 \textbf{(1) Modularity}: each module can be replaced while downstream interfaces stay stable, so a new model or source can be introduced without redesigning the pipeline \citep{devlin2019bert, conneau2020xlmr}. \textbf{(2) Evidence first}: classification and summarisation always travel with the source and evidence span; without evidence the item is marked for review \citep{lewis2020rag, maynez2020faithfulness}. \textbf{(3) Auditability}: outputs are at once human-readable and machine-checkable, with structured reports and logs written together \citep{mitchell2019modelcards, weidinger2021taxonomy}. These principles are not a feature list but translate into the evaluation items of Sections~\ref{sec:evaluation} and~\ref{sec:extended}, which define how each principle is measured.
-}

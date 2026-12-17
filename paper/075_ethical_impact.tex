@@ -1,21 +1,3 @@
-\ifthenelse{\equal{\lang}{ko}}{%
-자동화된 규제 감지는 기술적 성능을 넘어 공정성, 투명성, 프라이버시, 그리고 감시 위험에 대한 질문을 제기한다 \citep{weidinger2021taxonomy, bender2021stochastic}. 본 절은 이 시스템이 실제로 무엇을 할 수 있고 무엇을 해서는 안 되는지를 기준으로 안전장치를 정리한다.
-
-\textbf{공정성과 언어 격차.} 본 논문의 측정은 언어 격차를 정량적으로 드러낸다. 핵심 언어의 macro-F1이 0.801--0.834인 반면 스트레스 언어는 0.183--0.245로 우연 수준이다. 어휘 기반 기준선을 그대로 배포하면, 정보 접근이 가장 필요한 다국어 공동체가 시스템에서 배제된다. 따라서 다국어 지원은 부가 기능이 아니라 배포 전제조건이며, 언어별 성능을 공개하는 것이 공정성의 최소 조건이다. 언어별 성능을 보고하지 않는 배포는 격차를 감추는 것과 같다.
-
-\textbf{투명성과 근거.} 구조화 출력과 근거 구간은 비전문가가 판단의 출처를 따라갈 수 있게 한다 \citep{mitchell2019modelcards}. 다만 \S\ref{sec:extended}에서 보인 바와 같이 근거 연결만으로 사실성이 보장되지 않는다. 투명성은 (i) 어떤 문서에서 왔는가, (ii) 어떤 문장이 근거인가, (iii) 어떤 검증을 통과했는가의 세 층을 모두 제공할 때 성립한다.
-
-\textbf{프라이버시.} 규제 모니터링은 공개 문서를 대상으로 하지만, 감사 로그에는 담당자 행동과 내부 판단이 남는다. 최소 수집, 개인식별정보 마스킹, 역할 기반 접근 제어, 근거 해시를 기본값으로 두어야 하며, 로그 보존 기간은 목적과 함께 정해야 한다.
-
-\textbf{감시 위험.} 대규모 모니터링은 보호장치 없이 조직이나 개인의 활동을 추적하는 수단이 될 수 있다. 본 프레임워크의 대상은 공개된 법령·공지·계약 문서로 한정되며, 개인 관련 정보 수집 기능은 포함하지 않는다. 이 경계는 설계 문서에 명시되어야 하고, 기능 확장 시 재검토되어야 한다.
-
-\textbf{인간 감독.} 분류와 요약은 컴플라이언스 판단을 대체하지 않는다. 시스템은 검토 대기 항목을 제시하고, 최종 판단은 사람이 한다. 본 논문의 감사 실험은 인간 감독이 형식적으로 남지 않으려면 검토 큐가 실제 오류를 담아야 한다는 점을 보여준다.
-
-\textbf{연구 윤리.} 본 연구는 인간 피험자나 개인정보를 사용하지 않았으며, 코퍼스는 공개 생성기로 만들어졌다. 따라서 윤리위원회 승인 대상이 아니다. 다만 합성 벤치마크의 수치가 실제 성능으로 오인되지 않도록 결과 표와 초록에 그 성격을 명시했다.
-
-
-
-}{%
 Automated regulatory sensing raises questions of fairness, transparency, privacy and surveillance that go beyond technical performance \citep{weidinger2021taxonomy, bender2021stochastic}. This section states the safeguards in terms of what such a system may and may not do.
 
 \textbf{Fairness and the language gap.} Our measurements quantify the gap: macro-F1 is 0.801--0.834 for the core languages but 0.183--0.245, that is chance level, for the stress languages. Deploying a lexical baseline as it stands would exclude the multilingual communities whose access the system is meant to serve. Multilingual support is therefore a precondition of deployment rather than an additional feature, and reporting per-language performance is the minimum condition of fairness. A deployment that does not report per-language results hides the gap.
@@ -29,4 +11,3 @@ Automated regulatory sensing raises questions of fairness, transparency, privacy
 \textbf{Human oversight.} Classification and summarisation do not replace compliance judgement. The system surfaces items for review, and a person decides. Our audit experiment shows that oversight is not merely formal: the review queue has to contain the real errors, which a length-based check does not deliver.
 
 \textbf{Research ethics.} This study used no human participants and no personal data; the corpus is produced by a released generator, so ethics approval does not apply. Because synthetic benchmark values can be mistaken for real performance, the abstract and the result tables state their nature explicitly.
-}

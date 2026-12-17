@@ -22,11 +22,11 @@ PYTHONPATH=src python experiments/run_all.py
 echo "== 3/5 run unit tests"
 PYTHONPATH=src python -m pytest tests -q
 
-echo "== 4/5 build the manuscript"
-( cd ../paper && pdflatex -interaction=nonstopmode main.tex >/dev/null \
-  && bibtex main >/dev/null \
+echo "== 4/5 build the manuscript (elsarticle, Elsevier submission build)"
+( cd ../paper && python3 tools/make_references.py >/dev/null \
   && pdflatex -interaction=nonstopmode main.tex >/dev/null \
-  && pdflatex -interaction=nonstopmode main.tex > build.log )
+  && pdflatex -interaction=nonstopmode main.tex > build.log \
+  && pdflatex -interaction=nonstopmode title_page.tex >/dev/null )
 
 echo "== 5/5 checks (Overfull boxes, undefined references, page width, references)"
 ! grep -q "Overfull \\\\hbox" ../paper/build.log

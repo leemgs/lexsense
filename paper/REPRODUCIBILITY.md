@@ -13,7 +13,7 @@ bash scripts/reproduce.sh
 1. GovSense-1k v2 코퍼스를 easy/medium/hard 세 난이도로 재생성
 2. `experiments/run_all.py` 실행 → E1–E8 측정 → `paper/results/results.json`, `paper/results/RESULTS.md`, 그림 3종 갱신
 3. `pytest tests -q` (24개 테스트)
-4. `paper/`에서 `pdflatex → bibtex → pdflatex ×2` 빌드
+4. `paper/`에서 `tools/make_references.py`(APA 7th 목록 재생성) → `pdflatex ×2` → `title_page.tex` 빌드
 5. 검사: Overfull 0, 페이지 수, PDF 여백 초과 0(`tools/check_pdf.py`), 참고문헌 전수 검증(`tools/verify_refs.py`)
 
 ## 2. 환경
@@ -23,7 +23,7 @@ bash scripts/reproduce.sh
 | Python | 3.12.16 |
 | scikit-learn / numpy | 1.10.0 / 2.5.4 |
 | matplotlib | 3.11.2 |
-| TeX | pdfTeX 3.141592653 (TeX Live 2026), BibTeX 0.99e |
+| TeX | pdfTeX 3.141592653 (TeX Live 2026), `elsarticle` 클래스 |
 | 실행 환경 | Linux 6.12, 단일 CPU 프로세스 |
 
 의존성은 `code/requirements.txt`에 고정되어 있다(`pandas, numpy, scikit-learn, python-dateutil, tqdm`, 테스트는 `pytest`).

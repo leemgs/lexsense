@@ -35,30 +35,32 @@ lexsense/
 
 ## 📄 `paper/` — Manuscript (LaTeX)
 
-A LaTeX manuscript prepared for **Information Systems Frontiers** (Springer, SCIE,
-hybrid journal: the subscription route carries no APC and there are no page charges).
-It uses the Springer Nature journal template (`sn-jnl.cls`, author–year `sn-basic`
-bibliography style, 33 references verified against Crossref/arXiv). `main.tex`
-`\input`s each section file in numeric order; `\newcommand{\lang}{en}` switches between
-the English and Korean versions and `\anonymous` toggles anonymous review.
+A LaTeX manuscript prepared for **Information Processing & Management** (Elsevier,
+SCIE, hybrid journal: the subscription route charges no publication fee and states no
+page limit or page charges). It uses Elsevier's official `elsarticle` class and an APA 7th
+reference list generated from the verified `.bib` (33 references checked against
+Crossref/arXiv). Because the journal reviews double-anonymized, the folder builds two
+PDFs: `main.pdf` (anonymized manuscript) and `title_page.pdf` (author details,
+acknowledgements, CRediT, declarations). `main.tex` `\input`s each section file in
+numeric order.
 
 | File | Contents |
 |------|----------|
 | `main.tex` | Document class/packages, section assembly, declarations |
 | `001_title.tex` | Title |
-| `005_author.tex` | Author and affiliation |
-| `010_abstract.tex` | Abstract (146 words, within the 100–150 limit) and keywords (5) |
+| `title_page.tex` | Separate title page: author, affiliation, corresponding author, acknowledgements, declarations |
+| `010_abstract.tex` · `011_keywords.tex` | Abstract (146 words, within the 250 limit) and keywords (5) |
 | `020_introduction.tex` | Problem framing, gap, four contributions, scope statement |
 | `040_background.tex` | Prior approaches, multilingual NLP/LLMs, benchmarks and reproducibility, drift monitoring, research gap |
 | `050_design.tex` | Five-module design, and the mapping between design and released code |
 | `065_evaluation.tex` | Benchmark construction (difficulty ladder, injected drift, splits) and measured results |
 | `067_extended_evaluation.tex` | Drift and label-free monitors, retraining recovery, auditability experiment |
-| `070_discussion.tex` | What the measurements establish, implications for IS research and practice, threats to validity |
+| `070_discussion.tex` | What the measurements establish, implications for information access research and practice, threats to validity |
 | `075_ethical_impact.tex` | Fairness (language gap), transparency, privacy, surveillance risk, oversight |
 | `085_limitation.tex` | Data, method, drift, audit and human-factor requirements; research agenda |
 | `090_conclusion.tex` | Contributions and next steps |
-| `095_reference.tex` · `reference-data.bib` | Bibliography loader and 33 verified entries |
-| `sn-jnl.cls` · `sn-basic.bst` | Springer Nature class and bibliography style |
+| `reference-data.bib` · `095_references.tex` | 33 verified entries and the generated APA 7th reference list (`tools/make_references.py`) |
+| `main.tex` (preamble) | Elsevier `elsarticle` class, single column 12pt, author–year citations |
 | `fig-system_architecture.pdf` | Architecture diagram (vector) |
 | `fig-difficulty.png` · `fig-concept_drift.png` · `fig-drift_monitors.png` | Measured figures (300 dpi) |
 | `results/results.json` · `results/RESULTS.md` | Machine- and human-readable results behind every number |
@@ -68,6 +70,7 @@ the English and Korean versions and `\anonymous` toggles anonymous review.
 | `REVIEWER_ACCEPT_TODO.md` | Reviewer objections and the P0/P1/P2 work that closes them |
 | `REPRODUCIBILITY.md` | Commands, environment, hashes, experiment-to-section map |
 | `REFERENCE_VERIFICATION.md` | Generated report of the Crossref/arXiv check for all 33 references |
+| `tools/make_references.py` | Generates the APA 7th reference list from `reference-data.bib` |
 | `tools/verify_refs.py` | Reference verification script |
 | `tools/check_pdf.py` | Checks every page for content that leaves the text area |
 | `tools/make_architecture_figure.py` | Draws the vector architecture figure |
@@ -76,7 +79,9 @@ the English and Korean versions and `\anonymous` toggles anonymous review.
 
 ```bash
 cd paper
-pdflatex main && bibtex main && pdflatex main && pdflatex main
+python tools/make_references.py        # APA 7th list from reference-data.bib
+pdflatex main && pdflatex main         # anonymized manuscript -> main.pdf
+pdflatex title_page                    # separate title page -> title_page.pdf
 python tools/check_pdf.py main.pdf     # margins / page box: OK
 python tools/verify_refs.py            # 33 references, 0 problems
 ```

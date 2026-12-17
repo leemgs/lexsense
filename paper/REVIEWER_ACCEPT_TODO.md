@@ -1,7 +1,7 @@
 # 리뷰어 관점 점검과 Accept를 위한 TODO (2026-12-18)
 
-대상: `paper/main.tex` (Information Systems Frontiers 투고본, 22쪽)
-기준: ISFI 편집위원회의 desk screening + 정보시스템/AI 거버넌스 분야 리뷰어(방법론 엄격형).
+대상: `paper/main.tex` (Information Processing & Management 투고본, 28쪽)
+기준: IP&M 편집위원회의 desk screening + 정보검색·정보시스템/AI 거버넌스 분야 리뷰어(방법론 엄격형).
 "이 원고를 지금 투고하면 어떤 사유로 걸리는가"를 먼저 쓰고, 그 사유를 없애는 순서로 우선순위를 매겼다.
 
 > **먼저 읽을 것:** `paper/DATA_PROVENANCE_REVIEW.md` — 초기 원고의 미지지 수치를 어떻게 처리했는지.
@@ -37,7 +37,7 @@
 | M6 | "하이퍼파라미터 탐색이 없다. 기본값 비교일 뿐" | §4.3 | **P2-2** (탐색 결과 부록) — 다만 소거 결과 차이가 0.03 이내이므로 우선순위 낮음 |
 | M7 | "범주 체계(4종)의 타당성 근거가 없다" | §4.1 | **P1-6**: 실무 문서 표본으로 범주 체계 검증(전문가 분류) |
 | M8 | "통계: 시드 5개·부트스트랩 1,000회는 충분한가" | §4.4 | **P1-7**: 시드 20개 이상 + 다중 비교 보정 |
-| M9 | "22쪽은 ISFI 통상 분량 대비 길다" | 22쪽 | 페이지 상한 규정은 없으나, P1 완료 후 부록으로 이전 검토(P2-3) |
+| M9 | "28쪽은 IP&M 통상 분량 대비 길다" | 28쪽 | 페이지 상한 규정은 없으나, P1 완료 후 부록으로 이전 검토(P2-3) |
 
 ## 3. 우선순위 TODO
 
@@ -80,7 +80,7 @@
 - **미지지 수치 제거**: 정밀도/재현율/지연/사용자 연구/κ/드리프트/저자원/파일럿/업무량 감소 수치를 전부 삭제하고 실측값으로 교체(`DATA_PROVENANCE_REVIEW.md`).
 - **재현성 골격**: 생성기 v2, 실험 스크립트 8종, 결과 JSON/MD, 단위 테스트 24개, Dockerfile, `scripts/reproduce.sh`.
 - **초록 규정**: 146단어(100–150 충족), 키워드 5개.
-- **참고문헌**: 33편 전수 Crossref/arXiv/publisher 검증, DOI 부여, 알파벳순 저자–연도 형식(`sn-basic`).
+- **참고문헌**: 33편 전수 Crossref/arXiv/publisher 검증, DOI 부여, APA 7th 알파벳순(`tools/make_references.py` 생성).
 - **아트워크**: 아키텍처 그림 벡터 PDF 재작성(기존 100 dpi PNG 대체), 차트 300 dpi PNG.
 - **페이지/폭**: 22쪽, Overfull \hbox 0, PDF 전 페이지 여백 초과 0(`paper/tools/check_pdf.py`).
 - **선언부**: Ethics/Consent/Data availability/Competing interests/Funding/Author contributions/AI 사용 고지.
