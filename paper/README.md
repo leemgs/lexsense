@@ -39,6 +39,8 @@ Requirements: `pdflatex` and the Elsevier class `elsarticle` (TeX Live package
 | `reference-data.bib` | 33 references, each with a DOI or canonical URL |
 | `095_references.tex` | **Generated** APA 7th reference list (natbib-compatible labels) — do not edit by hand |
 | `title_page.tex`, `title_page.pdf` | Separate title page required by the double-anonymized policy |
+| `highlights.tex`, `highlights.pdf` | Required highlights file (5 bullets, each within 85 characters) |
+| `cover_letter.tex`, `cover_letter.pdf` | Cover letter submitted with the manuscript |
 | `fig-system_architecture.pdf` | Vector architecture figure (`tools/make_architecture_figure.py`) |
 | `fig-difficulty.png`, `fig-concept_drift.png`, `fig-drift_monitors.png` | Measured figures (300 dpi) |
 | `results/results.json`, `results/RESULTS.md` | Results produced by `code/experiments/run_all.py`; every number in the text comes from here |
