@@ -1,0 +1,31 @@
+Information Processing & Management — submission acknowledgment
+=============================================================
+
+Manuscript Number : IPM-D-26-11101
+Title             : LexSense: A Reproducible Framework and Diagnostic Benchmark for
+                    Multilingual Access to Legal and Government Information
+Article type      : Full Length Article
+Submitted         : 09:26, 18 December 2026 (KST)
+Journal           : Information Processing & Management (Elsevier)
+Corresponding     : Geunsik Lim, leemgs@g.skku.edu (sole author)
+Status at portal  : Submitted
+
+Acknowledgment e-mail (both messages arrived 2026-12-18 09:33 KST):
+  - "Submission to Information Processing & Management - manuscript number"
+    from Information Processing and Management <em@editorialmanager.com>
+    to Geunsik Lim <leemgs@g.skku.edu>   (Gmail id 1a28691892788b79)
+    body: "Your submission ... has been assigned a manuscript number: IPM-D-26-11101"
+  - "Confirming submission to Information Processing & Management"
+    (Gmail id 1a28691858d48160)
+
+Files submitted through the Elsevier submission service:
+  Cover letter                cover_letter.pdf
+  Manuscript (anonymized)     main.pdf (28 pages)
+  Highlights                  highlights.pdf (5 bullets, <= 85 characters each)
+  Title page with author      title_page.pdf
+  Supplementary material      IPM_manuscript_source.zip (LaTeX source, 19 files)
+
+Other evidence in this folder:
+  ipm_submitted_confirmation-2026-12-18-092648.png  portal confirmation screen
+  IPM_submission_record-2026-12-18-093106.pdf       "Your submissions" record page
+  ipm_review_page-2026-12-18-085429.png             pre-submission review page
