@@ -44,9 +44,11 @@
 - `lexsense-lre-manuscript-reviewer-version.pdf` — 포털이 생성한 심사용 PDF
 - `lexsense-lre-manuscript.zip` — 업로드한 LaTeX zip
 
-## 접수 확인 메일
-- `gog --readonly` Gmail(`leemgs@gmail.com`) 검색: 2026-12-19 09:55 KST 기준 LRE/SNAPP 접수 확인 메일은 아직 도착하지 않음.
-- 포털은 기술점검 관련 연락을 `geunsik.lim@samsung.com`으로 보낸다고 표시 → 확인 메일도 그 주소로 갈 가능성이 높음.
+## 접수 확인 메일 (Gmail 도착 확인)
+- 2026-12-19 **09:52 KST**, Springer Nature `<do-not-reply@springernature.com>` → “Track the status of your manuscript”, 수신 `leemgs@g.skku.edu` (Gmail id `1a28bc9896866c86`).
+- 2026-12-19 **09:54 KST**, Research Square `<info@researchsquare.com>` → “Track the status of your submission to Language Resources and Evaluation”, 수신 `leemgs@g.skku.edu`, RSID `rs-12170746` (비공개 대시보드; preprint는 게시하지 않음) (Gmail id `1a28bcb131ff46a6`).
+- 2026-12-19 **10:08 KST**, Springer Nature Researcher Home → “Your manuscript is submitted. Here's what happens next.”, 수신 `leemgs@gmail.com` (Gmail id `1a28bd848003ed6d`).
+- 포털 화면에는 기술점검 연락처가 `geunsik.lim@samsung.com`으로 표시.
 
 ## 사용자 안내 메일
 - 2026-12-19 10:14 KST, `leemgs@gmail.com` → `leemgs@gmail.com` 발송 완료 (Gmail messageId `1a28bdd759be23ce`, threadId `1a28bc9f49be10af`, 사용자 승인 카드 승인 후 발송).
