@@ -10,7 +10,7 @@
 |---|---|---|
 | "does not demonstrate a sufficiently strong level of originality and **theoretical contribution**" | §3(A Theory of Salience, Re-terming and Monitorability) 신설 — 명제 1(살리언스 분해·상한), 명제 2(재명명 분해, σ_eff·κ), 명제 3(PSI 세분화 단조성), 명제 4(레이블 이동 축약), 보조정리 1(구조맹검 감사). 각각 증명 + E9 실측 | 상한 대비 오차 ≤0.005, 분해 항등식 잔차 <1e-8, 중첩 PSI 사슬 단조, 축약 상한 성립(비율 0.85) |
 | "shows a **disconnect from recent advances**" | 2024–2026 문헌 19편 추가(총 52편), Related Work 5개 절로 재구성, 후속연구 위치 비교표(Table 2), Discussion에서 각 흐름과의 관계 명시 | `REFERENCE_VERIFICATION.md` 52/52 Crossref·arXiv·출판사 대조 |
-| (부수) 고정 임계값 모니터의 신뢰성 | E10: 순열 검정 500회 보정 + PSI null 분포 실측 → 고정 임계값이 양방향으로 오판함을 실증 | 8월 입력측 p=0.012 (유의), 신뢰도 p=0.110·레이블분포 p=0.624 (비유의) |
+| (부수) 고정 임계값 모니터의 신뢰성 | E10: 순열 검정 500회 보정 + PSI null 분포 실측 → 고정 임계값이 양방향으로 오판함을 실증 | 8월 입력측 p=0.012 (유의), 신뢰도 p=0.084·레이블분포 p=0.580 (비유의), 9월 3종 모두 유의 |
 
 아래 §1~§3의 P0 항목 중 **P0-1(실데이터)·P0-2(실데이터 프로토콜 반복)·P0-4(Funding 확인)**는 여전히 열려 있으며, 이는 원고가 스스로 밝히는 한계이자 후속 연구 계획이다. P0-3(감사 절차 실제 구현)·P0-5(v1 폐기)는 아래에 표기된 대로 상태를 갱신했다.
 

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zlib
 import platform
 import statistics
 import sys
@@ -738,13 +739,20 @@ def experiment_calibrated_monitors(n_perm: int = 500, bins: int = 10,
     counts = {m: [pred[m].count(l) for l in LABELS] for m in months}
     rng = np.random.default_rng(seed)
 
-    def permutation_p(ref_values, cur_values, statistic):
+    def permutation_p(ref_values, cur_values, statistic, tag=""):
+        """Permutation p-value; the draw sequence depends only on ``tag``.
+
+        Seeding each test from its own tag keeps a reported p-value stable when
+        other experiments are added or reordered, which matters for a paper that
+        claims its numbers are reproducible.
+        """
         obs = statistic(ref_values, cur_values)
         pool = np.concatenate([np.asarray(ref_values), np.asarray(cur_values)])
         n_ref = len(ref_values)
+        local = np.random.default_rng([seed, zlib.crc32(tag.encode("utf-8"))])
         null = []
         for _ in range(n_perm):
-            idx = rng.permutation(len(pool))
+            idx = local.permutation(len(pool))
             null.append(statistic(pool[idx[:n_ref]], pool[idx[n_ref:]]))
         null = np.asarray(null)
         return {
@@ -755,19 +763,32 @@ def experiment_calibrated_monitors(n_perm: int = 500, bins: int = 10,
             "permutations": n_perm,
         }
 
+    # Feature monitor at several binnings first, so that the 10-bin entry of the
+    # table and the "feature_psi" column of the summary are the same test.
+    by_bins = {}
+    for b in (5, bins, 20):
+        by_bins[str(b)] = {}
+        for m in months:
+            test = permutation_p(proj[months[0]], proj[m], lambda a, c, b=b: psi(a, c, bins=b),
+                                 tag=f"feature-{b}-{m}")
+            test["fixed_threshold_verdict"] = psi_verdict(test["observed"])
+            test["significant_at_0_05"] = bool(test["p_value"] <= 0.05)
+            by_bins[str(b)][m] = test
+
     rows = []
     for m in months:
         bin_counts = np.histogram(proj[m], bins=np.histogram_bin_edges(proj[m], bins=bins))[0]
         rows.append({
             "month": m,
-            "feature_psi": permutation_p(
-                proj[months[0]], proj[m], lambda a, b: psi(a, b, bins=bins)),
+            "feature_psi": by_bins[str(bins)][m],
             "confidence_psi": permutation_p(
-                conf[months[0]], conf[m], lambda a, b: psi(a, b, bins=bins)),
+                conf[months[0]], conf[m], lambda a, b: psi(a, b, bins=bins),
+                tag=f"confidence-{m}"),
             "pred_label_share_psi": permutation_p(
                 pred[months[0]], pred[m],
                 lambda a, b: psi_categorical([list(a).count(l) for l in LABELS],
-                                             [list(b).count(l) for l in LABELS])),
+                                             [list(b).count(l) for l in LABELS]),
+                tag=f"label-share-{m}"),
             "empty_feature_bins_in_month": int((bin_counts == 0).sum()),
         })
     # For the reference month the observed statistic is zero by construction; the
@@ -776,16 +797,8 @@ def experiment_calibrated_monitors(n_perm: int = 500, bins: int = 10,
         for key in ("feature_psi", "confidence_psi", "pred_label_share_psi"):
             row[key]["significant_at_0_05"] = bool(row[key]["p_value"] <= 0.05)
 
-    # Same test for the feature monitor at several binnings: the fixed verdict
-    # and the calibrated verdict can disagree in both directions.
-    by_bins = {}
-    for b in (5, 10, 20):
-        by_bins[str(b)] = {}
-        for m in months:
-            test = permutation_p(proj[months[0]], proj[m], lambda a, c, b=b: psi(a, c, bins=b))
-            test["fixed_threshold_verdict"] = psi_verdict(test["observed"])
-            test["significant_at_0_05"] = bool(test["p_value"] <= 0.05)
-            by_bins[str(b)][m] = test
+    # The fixed verdict and the calibrated verdict can disagree in both directions;
+    # see the per-binning table computed above.
     return {"bins": bins, "n_perm": n_perm, "rows": rows,
             "feature_psi_by_bins": by_bins,
             "alarm": {m: psi_verdict(psi(proj[months[0]], proj[m], bins=bins))
