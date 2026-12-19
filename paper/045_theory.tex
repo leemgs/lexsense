@@ -1,0 +1,212 @@
+This section turns the evaluation conditions of the benchmark into statements that can be checked before a system is deployed. The purpose is not abstraction for its own sake: each proposition tells a practitioner what to expect from a classifier and from a monitor when a condition changes, and each is tested on the released benchmark in Experiment~E9 (Section~\ref{sec:evaluation-results}) or E10 (Section~\ref{sec:calibrated}). Proofs are short and give the precise assumptions under which each statement holds. The propositions are distribution-free; none of them assumes a particular model family, language or corpus.
+
+\subsection{Notation and Assumptions}
+Let $\mathcal{D}$ be a document population, $y(d)\in\mathcal{Y}=\{1,\dots,K\}$ the true category of document $d$, $\pi(c)=\Pr\{y=c\}$ the class prior and $\pi_{\max}=\max_c \pi(c)$. Let $s(d)\in\{0,1\}$ be the \emph{signposting} indicator: $s=1$ when $d$ carries a phrase that identifies its category, and $s=0$ otherwise (the neutral sentence shared by all classes). Label salience is $\sigma=\Pr\{s=1\}$. A classifier is a function $f$ with predicted label $\hat y=f(d)$; $A$ is its accuracy, $A_s$ and $A_u$ its accuracy on the signposted and unsignposted strata. \emph{Class-blindness} (H0) is the condition that, on unsignposted documents, the predicted label is independent of the true label and distributed as $\nu$: $\Pr\{f(d)=c \mid s=0\}=\nu(c)$ for every $d$ with $s=0$, independently of $y(d)$.
+
+Class-blindness is not a claim about a particular classifier; it is a property of a data condition that makes the label unrecoverable from the visible text. A lexical or embedding classifier trained on such documents learns the class prior (and any accidental correlation between the neutral sentence and the label), so it predicts the majority class and its accuracy on that stratum is the prior mass of the majority class. The propositions below state what follows when this holds, and the experiments measure how closely the released baseline approaches the resulting limits.
+
+\subsection{Salience: Decomposition and Ceiling}\label{sec:theory-salience}
+\begin{proposition}[Salience decomposition]\label{prop:salience}
+For any classifier $f$,
+\begin{equation}
+A=\sigma A_s+(1-\sigma)A_u .
+\label{eq:decomp}
+\end{equation}
+If, in addition, H0 holds on the unsignposted stratum with class prior $\pi$, then $A_u=\sum_{c}\nu(c)\,\pi(c)\le\pi_{\max}$, and therefore
+\begin{equation}
+A\le\sigma+(1-\sigma)\,\pi_{\max}=:C(\sigma,\pi).
+\label{eq:ceiling}
+\end{equation}
+The bound is attained if and only if $A_s=1$ and $\nu$ puts all its mass on a class of maximal prior.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:decomp} is the law of total probability. Under H0, $A_u=\sum_c\Pr\{f=c\mid s=0\}\Pr\{y=c\mid s=0\}=\sum_c\nu(c)\pi(c)$, a weighted average of the prior, hence at most $\pi_{\max}$. Substituting into \eqref{eq:decomp} and using $A_s\le 1$ gives \eqref{eq:ceiling}. Equality requires both inequalities to be tight, that is, perfect accuracy on signposted documents and $\mathrm{supp}(\nu)\subseteq\arg\max_c\pi(c)$.
+\end{proof}
+
+\begin{corollary}[Headroom]\label{cor:headroom}
+Under the assumptions of Proposition~\ref{prop:salience} the accuracy still available to a system is
+\begin{equation}
+C(\sigma,\pi)-A=\sigma\,(1-A_s)+(1-\sigma)\,\bigl(\pi_{\max}-A_u\bigr).
+\end{equation}
+The first term is what a better use of signposted content can recover, the second what recovering information from unsignposted content can add. A model change can only move these two terms; it cannot lift the ceiling, which is fixed by $\sigma$ and $\pi$.
+\end{corollary}
+
+Corollary~\ref{cor:headroom} is the formal counterpart of the empirical observation that dominates our results: once signposted documents are classified perfectly, the feature and classifier ablation moves accuracy only within the accuracy already permitted by the unsignposted stratum. In the released benchmark $\pi_{\max}=0.3315$ on the core test split, so the medium tier ($\sigma=0.75$) has ceiling $C=0.8329$ and the hard tier ($\sigma=0.55$) has $C=0.6992$; with the realised salience of each split the values are $0.8227$ and $0.6787$, as reported in Table~\ref{tab:salience}.
+
+\textbf{Test (E9a).} Table~\ref{tab:salience} reports the decomposition and the ceiling on the core test split of each tier. Two regularities are visible. First, the signposted stratum is classified with accuracy $1.000$ at every tier: no error occurs where the label is stated. Second, the unsignposted stratum stays at the class prior ($0.333$ at medium, $0.322$ at hard, versus $\pi_{\max}=0.3315$), so the ceiling \eqref{eq:ceiling} is reached to within $0.005$ at the medium and hard tiers. Pooled over the three tiers, $401$ of $543$ core test documents are signposted and all $401$ are correct; the remaining $142$ are classified with accuracy $0.338$, statistically indistinguishable from the prior.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+Tier & $\sigma$ (design) & $\sigma$ (empirical) & $A_s$ & $A_u$ & $A$ & $C(\sigma,\pi)$ & headroom \\
+\midrule
+easy   & 0.95 & 0.961 & 1.000 & 0.571 & 0.983 & 0.974 & 0.000 \\
+medium & 0.75 & 0.735 & 1.000 & 0.333 & 0.823 & 0.823 & 0.000 \\
+hard   & 0.55 & 0.519 & 1.000 & 0.322 & 0.674 & 0.679 & 0.005 \\
+\bottomrule
+\end{tabular}
+\caption{Test of Proposition~\ref{prop:salience} on the core test split ($n=181$ per tier, $\pi_{\max}=0.3315$). $C(\sigma,\pi)$ is evaluated with the empirical $\sigma$. At the easy tier only seven documents are unsignposted, so $A_u$ carries a binomial standard deviation of about $0.18$; this is the single cell in which the empirical accuracy exceeds the empirical bound, by $0.009$.}
+\label{tab:salience}
+\end{table}
+
+The one deviation deserves emphasis because it shows how the statement should be used. At the easy tier the empirical accuracy ($0.983$) exceeds the empirical bound ($0.974$). The bound is a statement about the accuracy \emph{in expectation} under H0; with seven unsignposted documents, a single correct prediction moves $A_u$ by $0.14$, and the observed value ($0.571$, that is four of seven) is within one standard deviation of the prior. The proposition constrains what a classifier can do on average; it does not bound a realisation on a small sample. Practically, this is the reason the ceiling is best estimated from a stratum with enough documents, and the reason the pooled figure is reported alongside the tiers.
+
+\subsection{Re-terming Drift: Effective Salience and Carry-Over}\label{sec:theory-retern}
+Regulatory vocabulary is re-termed over time: a category keeps its meaning while the phrases that express it change (``audit clause'' becomes ``model escrow''). Let $\rho$ be the share of signposted documents in a later period that use a lexicon absent from the training period, and define the \emph{effective salience}
+\begin{equation}
+\sigma_{\mathrm{eff}}=\sigma(1-\rho),
+\label{eq:effsal}
+\end{equation}
+the share of documents that both signpost their category and do so in vocabulary the model has seen. Write $A_{\mathrm{old}}$ for accuracy on signposted documents with training-period vocabulary, $A_{\mathrm{new}}$ for accuracy on signposted documents with re-termed vocabulary, and $A_u$ for accuracy on unsignposted documents.
+
+\begin{proposition}[Re-terming decomposition]\label{prop:retern}
+For any classifier,
+\begin{equation}
+A=\sigma_{\mathrm{eff}}\,A_{\mathrm{old}}+\bigl(1-\sigma_{\mathrm{eff}}\bigr)A_u+\sigma\rho\,\kappa,
+\qquad \kappa:=A_{\mathrm{new}}-A_u .
+\label{eq:retern}
+\end{equation}
+If the re-termed lexicon is disjoint from the training vocabulary and the classifier is class-blind on those documents (H0 on the union of the unsignposted and re-termed strata), then
+\begin{equation}
+A\le\sigma_{\mathrm{eff}}+\bigl(1-\sigma_{\mathrm{eff}}\bigr)\pi_{\max}+\sigma\rho\,\kappa .
+\label{eq:reternbound}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The mass of signposted documents decomposes into $\sigma(1-\rho)$ old-lexicon and $\sigma\rho$ re-termed documents, and $1-\sigma_{\mathrm{eff}}=\sigma\rho+(1-\sigma)$ is the mass of documents whose category is not visible in training vocabulary. Splitting $A_{\mathrm{new}}=A_u+\kappa$ and collecting the $A_u$ terms gives \eqref{eq:retern}. Under the stated blindness, the classifier's accuracy on that combined stratum is at most $\pi_{\max}$, and using $A_{\mathrm{old}}\le1$ yields \eqref{eq:reternbound}.
+\end{proof}
+
+Equation~\eqref{eq:retern} separates two mechanisms that are usually conflated. The first is \emph{salience loss}: re-terming removes $1-\sigma_{\mathrm{eff}}$ of the population from the reach of the model, exactly as an unsignposted document does. The second is \emph{carry-over}, quantified by $\kappa$: shared sub-word structure, shared jurisdiction vocabulary, or shared class prior can keep accuracy above the class-blind level even when the class phrase itself is new. Proposition~\ref{prop:retern} therefore predicts that drifts of this kind are not all-or-nothing, and that the residual accuracy is measurable by evaluating the re-termed stratum alone.
+
+\begin{corollary}[Retraining trigger]\label{cor:retrain}
+If the operational loss from re-terming is $\Delta=\sigma\rho\,(A_{\mathrm{old}}-A_{\mathrm{new}})$, then the loss is proportional to the re-termed mass $\sigma\rho$ and to the per-document gap $A_{\mathrm{old}}-A_{\mathrm{new}}$, and retraining is worth scheduling when $\Delta$ exceeds the tolerated loss, independently of the calendar.
+\end{corollary}
+
+\textbf{Test (E9b).} Table~\ref{tab:retern} applies the decomposition to the three drift months, with a model trained on 2024-07. In September the re-termed share of signposted documents is $\hat\rho=0.709$, so effective salience falls from $0.713$ to $0.208$ while nominal salience is almost unchanged. The signed-document accuracy splits sharply: $0.964$ on old vocabulary, $0.559$ on re-termed vocabulary, and $0.348$ on unsignposted documents. The carry-over excess is therefore $\hat\kappa=0.212$. The disjoint-lexicon bound \eqref{eq:reternbound} evaluated at $\kappa=0$ is $0.495$; adding the carry-over term $\sigma\rho\hat\kappa=0.107$ gives $0.602$, and subtracting the two deficits $\sigma_{\mathrm{eff}}(1-A_{\mathrm{old}})=0.007$ and $(1-\sigma_{\mathrm{eff}})(\pi_{\max}-A_u)=0.012$ closes identity \eqref{eq:retern} at $0.583$, the measured accuracy. In August, by contrast, no document uses the new lexicon ($\hat\rho=0$) and the loss comes from the class mix alone, which is visible in the decomposition as a lower $A_u$ at a nearly unchanged $\sigma$: the unsignposted accuracy falls from $0.521$ to $0.269$ as lawsuit documents, the minority class in July, grow in number and are absorbed into governance.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Month & $\sigma$ & $\hat\rho$ & $\sigma_{\mathrm{eff}}$ & $A$ & $A_{\mathrm{old}}$ & $A_{\mathrm{new}}$ & $A_u$ & $\hat\kappa$ & $C(\sigma_{\mathrm{eff}},\pi)$ \\
+\midrule
+2024-07 & 0.760 & 0.000 & 0.760 & 0.885 & 1.000 & --    & 0.521 & --    & 0.850 \\
+2024-08 & 0.730 & 0.000 & 0.730 & 0.795 & 0.990 & --    & 0.269 & --    & 0.821 \\
+2024-09 & 0.713 & 0.709 & 0.208 & 0.583 & 0.964 & 0.559 & 0.348 & 0.212 & 0.495 \\
+\bottomrule
+\end{tabular}
+\caption{Test of Proposition~\ref{prop:retern}: re-terming decomposition of the medium tier, model trained on 2024-07, $\pi_{\max}$ evaluated on each month. Identity \eqref{eq:retern} holds exactly for every row (residual $<10^{-8}$).}
+\label{tab:retern}
+\end{table}
+
+\subsection{PSI: Refinement Monotonicity and Calibration}\label{sec:theory-psi}
+The Population Stability Index compares a reference and a current distribution over a finite partition $\mathcal{B}$ of the feature space,
+\begin{equation}
+\mathrm{PSI}_{\mathcal{B}}(\hat p,\hat q)=\sum_{b\in\mathcal{B}}\bigl(\hat p_b-\hat q_b\bigr)\ln\frac{\hat p_b}{\hat q_b},
+\label{eq:psi}
+\end{equation}
+with $\hat p_b,\hat q_b$ the bin proportions. Practitioners apply fixed thresholds (here $0.1$ alert, $0.2$ alarm). The next proposition states what a change of partition does to the statistic.
+
+\begin{proposition}[Refinement monotonicity]\label{prop:psi}
+Let $\mathcal{B}'$ refine $\mathcal{B}$ (every bin of $\mathcal{B}'$ is contained in a bin of $\mathcal{B}$). Then $\mathrm{PSI}_{\mathcal{B}'}\ge\mathrm{PSI}_{\mathcal{B}}$. Consequently a threshold verdict is monotone in refinement along a nested family: if the statistic is at or above a threshold on a coarse grid, it stays so on every refinement, while the converse does not hold.
+\end{proposition}
+\begin{proof}
+For a single bin split into sub-bins, $\sum_i(p_i-q_i)\ln(p_i/q_i)\ge(P-Q)\ln(P/Q)$ with $P=\sum_i p_i$, $Q=\sum_i q_i$, which is the log-sum inequality applied to $\sum_i p_i\ln(p_i/q_i)\ge P\ln(P/Q)$. Each term of $\mathrm{PSI}$ is non-negative because $(p-q)$ and $\ln(p/q)$ share their sign, so summing the refined contributions over all bins of $\mathcal{B}$ gives the claim.
+\end{proof}
+
+The proposition has an immediate operational meaning: ``PSI below 0.1'' is not a property of the shift but of the triple (partition, reference distribution, threshold), and a coarser grid can only under-report a shift that a finer grid reveals. It does not say that more bins are better, because refinement also raises the statistic when there is no shift at all.
+
+\begin{corollary}[Thresholds are not calibrated]\label{cor:calib}
+Under no shift, $\mathrm{PSI}_{\mathcal{B}}$ is a non-negative random variable whose distribution depends on the partition, on the reference sample size and on the number of bins; a fixed threshold therefore has a false-alarm rate that must be measured for the actual monitoring configuration rather than assumed.
+\end{corollary}
+
+\textbf{Test (E9c).} Table~\ref{tab:psi} refines the same comparison over nested equal-width grids. Both nested chains are non-decreasing, as Proposition~\ref{prop:psi} requires: over $\{2,4,8,16\}$ bins the statistic rises $0.066\to0.068\to0.071\to0.115$, and over $\{5,10,20,40\}$ it rises $0.069\to0.129\to0.200\to0.655$. The verdict consequently moves from ``stable'' to ``alarm'' for one and the same shift, simply by refining the grid. Non-nested grids need not be ordered at all: 10 bins give $0.129$ and 16 bins give $0.115$, so the finer grid reports the smaller value. The practical consequence is the one stated in Proposition~\ref{prop:psi}: quote the binning with the statistic.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+Number of bins & PSI (2024-09 vs 2024-07) & Verdict & Null mean & Null p95 \\
+\midrule
+2  & 0.066 & stable & 0.010 & 0.041 \\
+4  & 0.068 & stable & 0.117 & 0.450 \\
+5  & 0.069 & stable & 0.022 & 0.058 \\
+8  & 0.071 & stable & 0.081 & 0.446 \\
+10 & 0.129 & alert  & 0.177 & 0.225 \\
+16 & 0.115 & alert  & 0.337 & 0.537 \\
+20 & 0.200 & alarm  & 0.343 & 0.546 \\
+40 & 0.655 & alarm  & 0.712 & 1.355 \\
+\bottomrule
+\end{tabular}
+\caption{Test of Proposition~\ref{prop:psi}. The observed statistic is computed on the first principal component of the TF-IDF space of the medium tier; the null columns summarise 100 draws comparing two random halves of the reference month (200 documents per side), that is, two samples from the same distribution.}
+\label{tab:psi}
+\end{table}
+
+Corollary~\ref{cor:calib} is visible in the last two columns of Table~\ref{tab:psi}: with $10$ bins, two samples drawn from \emph{the same month} have a null mean of $0.177$ and exceed the alert threshold of $0.1$ in every one of 100 draws and the alarm threshold in 20 of them, because a large share of documents projects onto a narrow low range and boundaries near that mass split it. With two bins, no null draw approaches either threshold. The null also shrinks as the samples grow ($0.721$ at 50 documents per side, $0.251$ at 100 and $0.184$ at 200, at 10 bins). A monitoring protocol that reads a fixed threshold on a fine grid therefore reports alarms that the shift does not explain; the calibration in Section~\ref{sec:calibrated} replaces the threshold with a permutation test that holds the sample size and partition fixed and controls the false-alarm rate directly.
+
+\subsection{Output-Share Monitors: A Contraction Bound}\label{sec:theory-labelshare}
+A popular label-free monitor watches the distribution of \emph{predicted} labels. The next proposition states exactly how much of a label shift such a monitor can see.
+
+\begin{proposition}[Contraction of label shift]\label{prop:label-share}
+Let $p,q$ be two label distributions over $\mathcal{Y}$ and let $M\in\mathbb{R}^{K\times K}$ be the confusion matrix of a fixed classifier, $M_{\hat c c}=\Pr\{\hat y=\hat c\mid y=c\}$, so that column $c$ sums to one. Then
+\begin{equation}
+\mathrm{TV}\bigl(Mp,Mq\bigr)\le\mathrm{TV}\bigl(p,q\bigr),
+\label{eq:contraction}
+\end{equation}
+where $\mathrm{TV}(a,b)=\tfrac12\|a-b\|_1$. Consequently, for every threshold $\tau$ there exist label distributions with $\mathrm{TV}(p,q)>
+\tau$ for which a predicted-share monitor at level $\tau$ reports nothing.
+\end{proposition}
+\begin{proof}
+$\mathrm{TV}(Mp,Mq)=\tfrac12\|M(p-q)\|_1\le\tfrac12\|p-q\|_1$, because a column-stochastic matrix has induced $1$-norm at most one. For the second claim, take $M$ with identical columns (a class-blind classifier): then $Mp=Mq$ for all $p,q$, so every shift is invisible however large its total variation. Continuity of $M\mapsto Mp$ gives the same conclusion for matrices sufficiently close to that limit.
+\end{proof}
+
+Proposition~\ref{prop:label-share} makes precise a mechanism that is often described informally as ``the model's outputs are insensitive to the shift''. The contraction factor depends on how concentrated the columns of $M$ are: an accurate classifier, whose columns are close to unit vectors, contracts little, whereas a classifier that maps everything to the majority class contracts almost everything. The monitor is thus least sensitive precisely where the pipeline is weakest, which is the combination that matters operationally.
+
+\textbf{Remark (relation to shift estimation).} The same matrix $M$ is what Black Box Shift Estimation inverts to estimate the shifted label distribution \citep{lipton2018labelshift}: under label shift, $q(y)$ is identifiable from predicted-label counts whenever $M$ is invertible, and the estimator is consistent. Proposition~\ref{prop:label-share} describes the complementary, degenerate regime: when $M$ is close to rank one, the raw output share carries almost no information about $q(y)$, and the statistically defensible options are to invert $M$ (which is ill-conditioned here), to monitor the inputs, or to obtain a small labelled sample.
+
+\textbf{Test (E9d).} Table~\ref{tab:labelshare} compares the monitor with the label shift it is meant to track. In September the gold-share PSI, which an oracle could compute, is $0.435$, well above the alarm threshold, whereas the predicted-share PSI is $0.074$ and stays stable; the total variation falls from $0.263$ to $0.115$. Decomposing the effect with the reference-month confusion matrix gives the label-shift-only prediction of $0.223$, a contraction ratio of $0.85$ with respect to the gold shift, in line with \eqref{eq:contraction}. The residual difference between $0.223$ and the measured $0.115$ is the part of the shift that the monitor cannot represent at all: the re-termed vocabulary moves the outputs towards governance rather than tracking litigation.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}ccc}
+\toprule
+Quantity & 2024-07 & 2024-08 & 2024-09 \\
+\midrule
+Gold share (g/c/l/a) & .375/.300/.100/.225 & .338/.263/.163/.238 & .288/.188/.363/.163 \\
+Predicted share (g/c/l/a) & .490/.248/.085/.178 & .528/.213/.093/.168 & .603/.210/.088/.100 \\
+PSI of gold share (oracle) & 0.000 & 0.040 & 0.435 \\
+PSI of predicted share & 0.000 & 0.009 & 0.074 \\
+Total variation (gold/pred.) & .000/.000 & .075/.045 & .263/.115 \\
+\bottomrule
+\end{tabular}
+\caption{Test of Proposition~\ref{prop:label-share}. Shares are given in the order governance/contract/lawsuit/asset. The oracle row requires labels and is shown only to size the blind spot of the label-free monitor.}
+\label{tab:labelshare}
+\end{table}
+
+\subsection{Structure Blindness of Surface-Level Audits}\label{sec:theory-audit}
+An evidence-linked report attaches source spans to statements and then audits them. Suppose the audit rule $g$ maps a statement $t$ and its spans $E$ to a verdict in $\{\textsf{ok},\textsf{needs review}\}$, and suppose $g$ is \emph{structure blind}: $g(t,E)$ depends on $t$ only through a feature map $\phi(t)$ that is invariant under substitution of the content of $t$ while its length and its citation structure are kept. Length, token count, presence of a span, and sentence position are such features.
+
+\begin{lemma}[Structure blindness]\label{lem:audit}
+If $g$ is structure blind with respect to $\phi$, then for any statement $t$ and any rewrite $t'$ with $\phi(t')=\phi(t)$ we have $g(t',E)=g(t,E)$, whatever the truth of $t$ and $t'$ relative to $E$. In particular no structure-blind rule has power against a fault class whose members preserve $\phi$.
+\end{lemma}
+\begin{proof}
+$g$ is a function of $\phi(t)$ and $E$ only; equal features give equal verdicts. Power against a fault class requires the verdict distribution to differ between faulty and correct members of the class, which equal verdicts exclude.
+\end{proof}
+
+\begin{corollary}[What the audit measures]\label{cor:audit}
+A structure-blind audit can detect formal defects (a missing span, an over-long sentence) and cannot detect semantic or numeric falsehoods. Its measured detection rate on a fault set is therefore an estimate of the share of the set that is formally defective, not of factuality.
+\end{corollary}
+
+\textbf{Test (E9e).} The released audit decides on sentence length and on the presence of a span. Applied to the $301$ test documents it produced $602$ sentences, all judged \textsf{ok}. Of three injected faults it detected one, the one with no evidence span. The two length-matched controls of Lemma~\ref{lem:audit} make the argument explicit: against the evidence sentence ``Fines reach 30 million euro from July 2024'', the entailed claim (the same number) and the contradiction (``Fines reach 80 million euro from July 2024'') have equal length and the same span, and both are judged \textsf{ok}. The detection rate of $1/3$ is thus explained by Corollary~\ref{cor:audit} as the share of the control set that is formally, not semantically, defective.
+
+\subsection{What the Theory Does and Does Not Claim}\label{sec:theory-scope}
+The propositions are distribution-free and hold for any classifier, language and corpus, but they are conditional statements: Proposition~\ref{prop:salience} and Proposition~\ref{prop:retern} bound accuracy \emph{under} class blindness on the non-signposted stratum, and the experiments measure how closely a lexical baseline approaches those bounds on a synthetic corpus. They therefore do not predict the accuracy of any system on real legal documents, and none of the reported values is such a prediction. What they do supply is (i) a closed-form expectation that a practitioner can compute from two quantities that are observable before deployment, namely the signposted share of incoming documents and the class prior; (ii) a decomposition that separates loss of salience from loss of vocabulary and makes the second measurable; (iii) a proof that a PSI threshold is a property of the monitoring configuration rather than of the shift, with the calibration consequence developed in Section~\ref{sec:calibrated}; (iv) a proof that output-share monitors observe a contraction of label shift; and (v) a proof that a surface-level audit cannot certify factuality. The measured regularities in Sections~\ref{sec:evaluation} and~\ref{sec:extended} are the empirical counterpart: they show how far the released pipeline is from each bound, and where a monitor's sensitivity comes from.

@@ -23,6 +23,7 @@ PROTECT = {
     "AI", "BERT", "LEGAL-BERT", "LexGLUE", "LegalBench", "CUAD", "MultiEURLEX",
     "XTREME", "mT5", "T5", "GPT", "GPT-4", "Llama", "NLP", "PSI", "EU", "ACM",
     "NeurIPS", "JMLR", "Muppets", "Kolmogorov-Smirnov", "English", "Language",
+    "LLM", "LLMs", "GDPR", "DSA", "RAG", "RAGTruth", "MINICHECK",
 }
 
 TITLE_OVERRIDES = {
@@ -59,6 +60,26 @@ TITLE_OVERRIDES = {
     "xue2021mt5": "mT5: A massively multilingual pre-trained text-to-text transformer",
     "yurdakul2020psi": "Statistical properties of the population stability index",
     "zhong2020legalai": "How does NLP benefit legal system: A summary of legal artificial intelligence",
+    # --- 2024-2026 additions (revised manuscript) ---
+    "fei2024lawbench": "LawBench: Benchmarking legal knowledge of large language models",
+    "li2025legalagentbench": "LegalAgentBench: Evaluating LLM agents in legal domain",
+    "niklaus2025lawinstruct": "LawInstruct: A resource for studying language model adaptation to the legal domain",
+    "pipitone2024legalbenchrag": "LegalBench-RAG: A benchmark for retrieval-augmented generation in the legal domain",
+    "guldimann2024complai": "COMPL-AI framework: A technical interpretation and LLM benchmarking suite for the EU Artificial Intelligence Act",
+    "galli2026aiact": "Approaching the AI Act... with AI: LLMs and knowledge graphs to extract and analyse obligations",
+    "dalpont2025lost": "\u201cLost in EU regulation? Don\u2019t worry, AI found the obligation\u201d: Extracting and representing legal obligations in the GDPR, the DSA and the AI Act",
+    "yun2024citizen": "Improving citizen-government interactions with generative artificial intelligence: Novel human-computer interaction strategies for policy understanding through large language models",
+    "yang2025polisbench": "POLIS-Bench: Towards multi-dimensional evaluation of LLMs for bilingual policy tasks in governmental scenarios",
+    "sharma2025fauxpolyglot": "Faux Polyglot: A study on information disparity in multilingual large language models",
+    "reuel2024betterbench": "BetterBench: Assessing AI benchmarks, uncovering issues, and establishing best practices",
+    "eriksson2025trust": "Can we trust AI benchmarks? An interdisciplinary review of current issues in AI evaluation",
+    "pacchiardi2024cleverhans": "Leaving the barn door open for Clever Hans: Simple features predict LLM benchmark answers",
+    "lipton2018labelshift": "Detecting and correcting for label shift with black box predictors",
+    "hinder2024drift": "One or two things we know about concept drift\u2014A survey on monitoring in evolving environments. Part A: Detecting concept drift",
+    "jang2024driftwatch": "DriftWatch: A tool that automatically detects data drift and extracts representative examples affected by drift",
+    "naveed2025monitoring": "Monitoring machine learning systems: A multivocal literature review",
+    "niu2024ragtruth": "RAGTruth: A hallucination corpus for developing trustworthy retrieval-augmented language models",
+    "tang2024minicheck": "MiniCheck: Efficient fact-checking of LLMs on grounding documents",
 }
 
 

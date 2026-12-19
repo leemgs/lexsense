@@ -1,65 +1,83 @@
-# `paper/` — Manuscript (Information Processing & Management)
+# `paper/` — Manuscript
 
 LaTeX manuscript of *LexSense: A Reproducible Framework and Diagnostic Benchmark for
-Multilingual Access to Legal and Government Information*, prepared for **Information
-Processing & Management** (Elsevier; SCIE; hybrid journal whose subscription route
-carries no APC and no page charges).
+Multilingual Access to Legal and Government Information*.
 
-The submission follows the journal's double-anonymized review policy, so the folder
-builds **two PDFs**:
+Current target: **Language Resources and Evaluation** (Springer; SCIE; hybrid journal
+whose subscription route carries no APC). The previous target, *Information Processing &
+Management*, returned a desk rejection on 2026-12-18 citing insufficient originality and
+theoretical contribution and a disconnect from recent advances; `JOURNAL_SELECTION.md`
+records that decision, the Elsevier transfer suggestions and the case for LRE.
 
-| File | Purpose |
-|---|---|
-| `main.pdf` | **Anonymized manuscript** — no author names, affiliation, acknowledgements or repository URL (28 pages) |
-| `title_page.pdf` | **Title page** — author, affiliation, corresponding author, acknowledgements, CRediT, competing interest, funding, data availability |
+## Two builds, one source
+
+The section files (`001`–`090`) are the single source of truth for both builds.
+
+| Build | Command | Output |
+|---|---|---|
+| **LRE submission** (Springer `sn-jnl`, single `.tex`, author named) | `python tools/make_lre_manuscript.py` then `cd lre && tectonic -X compile manuscript.tex` | `lre/manuscript.pdf` (38 pages) + `lre/manuscript.bbl` |
+| Author preprint (Elsevier `elsarticle`) | `pdflatex main.tex` twice | `main.pdf` (47 pages) |
+
+`lre/` is the submission package: single-file manuscript, bibliography, template files,
+figures, cover letter and `CHECKLIST.md`.
 
 ## Build
 
 ```bash
 cd paper
-python tools/make_references.py                 # regenerate the APA 7th reference list
+python tools/make_references.py          # APA 7th list for the elsarticle build
 pdflatex -interaction=nonstopmode main.tex
 pdflatex -interaction=nonstopmode main.tex > build.log
-pdflatex -interaction=nonstopmode title_page.tex
 
-python tools/check_pdf.py main.pdf      # page box / margins: OK
-python tools/verify_refs.py             # 33 references against Crossref/arXiv: 0 problems
+python tools/make_lre_manuscript.py      # lre/manuscript.tex (single file)
+cd lre && tectonic -X compile manuscript.tex && cd ..
+
+python tools/check_pdf.py main.pdf
+python tools/check_pdf.py lre/manuscript.pdf
+python tools/verify_refs.py              # 52 references: 0 problems
 ```
 
-Requirements: `pdflatex` and the Elsevier class `elsarticle` (TeX Live package
-`elsarticle`; installed here with `tlmgr install elsarticle`).
+Requirements: `pdflatex` with `elsarticle` for the preprint; `tectonic` (or `pdflatex`
+with a TeX installation that has `cuted.sty`) for the Springer class.
 
 ## What is in this directory
 
 | File | Purpose |
 |---|---|
-| `main.tex` | Elsevier `elsarticle` (preprint, 12pt, authoryear): front matter, section assembly, CRediT, declarations, reference list |
-| `001_title.tex`, `010_abstract.tex`, `011_keywords.tex` | Title, abstract (146 words, limit 250), keywords (5, limit 1–7) |
-| `020`–`090_*.tex` | Sections in order; each `\input` from `main.tex` |
-| `reference-data.bib` | 33 references, each with a DOI or canonical URL |
-| `095_references.tex` | **Generated** APA 7th reference list (natbib-compatible labels) — do not edit by hand |
-| `title_page.tex`, `title_page.pdf` | Separate title page required by the double-anonymized policy |
-| `highlights.tex`, `highlights.pdf` | Required highlights file (5 bullets, each within 85 characters) |
-| `cover_letter.tex`, `cover_letter.pdf` | Cover letter submitted with the manuscript |
+| `main.tex` | Elsevier `elsarticle` preprint: front matter, section assembly, declarations, reference list |
+| `001_title.tex`, `010_abstract.tex`, `011_keywords.tex` | Title, abstract (233 words; LRE limit 150–250), keywords (6; LRE limit 4–6) |
+| `020_introduction.tex` | Introduction, contributions C1–C5, positioning against 2024–2026 work |
+| `040_background.tex` | Related work in five strands + positioning table (Table 2) |
+| `050_design.tex` | Framework design and what the release implements (Table 3) |
+| `045_theory.tex` | **Theory**: Propositions 1–4 and Lemma 1, with proofs and tests (Tables 4–7) |
+| `065_evaluation.tex` | Benchmark construction, task, reference implementation, results |
+| `067_extended_evaluation.tex` | Drift, calibrated monitors (Table 8), audit |
+| `070_discussion.tex`, `075_ethical_impact.tex`, `085_limitation.tex`, `090_conclusion.tex` | Discussion, ethics, limitations, conclusion |
+| `reference-data.bib` | 52 references, each with a DOI or canonical URL |
+| `095_references.tex` | **Generated** APA 7th list for the preprint — do not edit by hand |
+| `lre/` | LRE submission package (`manuscript.tex/.pdf/.bbl`, `sn-jnl.cls`, `sn-basic.bst`, figures, `cover_letter.tex/.pdf`, `CHECKLIST.md`) |
+| `title_page.tex`, `highlights.tex` | Files of the superseded IP&M submission (kept for the record) |
 | `fig-system_architecture.pdf` | Vector architecture figure (`tools/make_architecture_figure.py`) |
 | `fig-difficulty.png`, `fig-concept_drift.png`, `fig-drift_monitors.png` | Measured figures (300 dpi) |
-| `results/results.json`, `results/RESULTS.md` | Results produced by `code/experiments/run_all.py`; every number in the text comes from here |
-| `JOURNAL_SELECTION.md` | Why this journal, with official publisher and Clarivate evidence (SCIE, ₩0 route, abstract/page/reference rules) |
-| `COMPLIANCE_REPORT.md` | Item-by-item check against the journal's submission guidelines |
-| `DATA_PROVENANCE_REVIEW.md` | Provenance of every claim, and the list of unsupported claims that were removed |
+| `results/results.json`, `results/RESULTS.md` | Output of `code/experiments/run_all.py` (E1–E10); every number in the text comes from here |
+| `JOURNAL_SELECTION.md` | Journal choice with official evidence (SCIE, ₩0 route, transfer suggestions, alternatives) |
+| `COMPLIANCE_REPORT.md` | Item-by-item check against the LRE submission guidelines |
+| `DATA_PROVENANCE_REVIEW.md` | Provenance of every claim |
 | `REVIEWER_ACCEPT_TODO.md` | Reviewer objections with P0/P1/P2 remediation items |
-| `REPRODUCIBILITY.md` | Environment, commands, hashes, and the experiment-to-section map |
+| `REPRODUCIBILITY.md` | Environment, commands, hashes, experiment-to-section map |
 | `REFERENCE_VERIFICATION.md` | Generated reference check report |
-| `tools/` | `make_references.py`, `verify_refs.py`, `check_pdf.py`, `make_architecture_figure.py` |
+| `tools/` | `make_references.py`, `make_lre_manuscript.py`, `verify_refs.py`, `check_pdf.py`, `make_architecture_figure.py` |
 | `note/`, `trash/` | Author's working notes and superseded material (not part of the submission) |
 
-## Editorial state
+## Editorial state (2026-12-19)
 
-- Abstract 146 words (limit 250), 5 keywords (limit 1–7), APA 7th author–year references,
-  all 33 cited and every one verified against Crossref, arXiv or the publisher.
-- 28 pages (single-column 12pt submission format; the journal states no page limit and
-  no page charges), `Overfull \hbox` 0, undefined citations/references 0, no content
-  outside the margins.
+- LRE build: 38 pages, `Overfull \hbox` 0, undefined citations/references 0, no content
+  outside the text area, 52 references all verified against Crossref/arXiv/publisher.
+- Abstract 233 words, 6 keywords, author-year citations with an alphabetical list,
+  DOIs as full links.
+- Theory tested on the released benchmark: accuracy tracks the salience ceiling to
+  within 0.005; the re-terming identity closes with residual < 1e-8; nested PSI chains
+  are monotone; the label-shift counterfactual respects the contraction bound.
+- Test suite 29/29; every number reproduced by `python experiments/run_all.py`.
 - All quantitative claims are measured on the synthetic GovSense-1k v2 benchmark; the
-  manuscript states this in the abstract, in §4.2 and in §8, and lists the evidence that
-  real data must supply.
+  manuscript states this in the abstract, in §5.2 and in the limitations.

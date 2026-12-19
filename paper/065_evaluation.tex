@@ -1,4 +1,4 @@
-This section defines the reproducible evaluation instrument. It first fixes the task and taxonomy, then specifies how the corpus is constructed (difficulty ladder, injected drift, splits), and finally reports the measurements of the reference implementation. Every number is produced by \path{experiments/run_all.py} and stored under \path{paper/results/} in the repository.
+This section defines the reproducible evaluation instrument. It first fixes the task and taxonomy, then specifies how the corpus is constructed (difficulty ladder, injected drift, splits), and finally reports the measurements of the reference implementation. Every number is produced by \path{experiments/run_all.py} and stored under \path{paper/results/} in the repository; the script runs ten experiment groups, E1--E8 for the descriptive measurements, E9 for the tests of the propositions of Section~\ref{sec:theory} and E10 for the calibrated monitors of Section~\ref{sec:calibrated}.
 
 \subsection{Task Definition and Taxonomy}
 An input document $d$ carries a title, a body, a jurisdiction, a language, a timestamp, a source URL and evidence spans. The system predicts a category $y \in \{\texttt{governance}, \texttt{contract}, \texttt{lawsuit}, \texttt{asset}\}$ and emits, together with the prediction, a category confidence, the jurisdiction, the language, the source and the evidence spans. The taxonomy mirrors the distinctions used in organisational regulatory monitoring: policy and supervisory notices, contracts and addenda, litigation and disputes, and asset or model releases.
@@ -6,7 +6,7 @@ An input document $d$ carries a title, a body, a jurisdiction, a language, a tim
 \subsection{Benchmark Construction}
 \textbf{Size and composition.} \textbf{GovSense-1k v2} contains 1,200 core documents (400/300/250/250 per category) and 120 low-resource stress documents (40 each in Spanish, Arabic and Vietnamese, 10 per category). Core documents are written in English, Korean and French, and jurisdiction and language are paired (EU: English and French; US: English; Korea: Korean; France: French). The split is a class-stratified 70/15/15, with all stress documents placed in the evaluation split (840 training, 179 development, 301 test documents; 181 core and 120 stress in the test split).
 
-\textbf{The difficulty ladder.} Let \emph{label salience} $\sigma$ be the share of documents that signpost their own category. Unsignposted documents receive a neutral sentence shared by all four categories, so their category can only be inferred from surrounding context. Difficulty is set by $\sigma$ and by the number of neutral topical (distractor) sentences: easy ($\sigma{=}0.95$, no distractor), medium ($\sigma{=}0.75$, two distractors), hard ($\sigma{=}0.55$, three distractors). The design reproduces, in a controlled form, a condition that is common in practice: a notice whose category is not stated in its title or opening sentence.
+\textbf{The difficulty ladder.} Let \emph{label salience} $\sigma$ be the share of documents that signpost their own category. Unsignposted documents receive a neutral sentence shared by all four categories, so their category can only be inferred from surrounding context. Difficulty is set by $\sigma$ and by the number of neutral topical (distractor) sentences: easy ($\sigma{=}0.95$, no distractor), medium ($\sigma{=}0.75$, two distractors), hard ($\sigma{=}0.55$, three distractors). The design reproduces, in a controlled form, a condition that is common in practice: a notice whose category is not stated in its title or opening sentence. Because $\sigma$ is the condition that Proposition~\ref{prop:salience} uses, the realised share is reported with every result (0.961, 0.735 and 0.519 on the core test split), and the realised value, not the design value, enters the ceiling.
 
 \textbf{Injected drift.} Two changes are introduced over three months (2024-07, 08, 09). First, class vocabulary is re-termed: a share of month-3 documents (0.7 by default) express the same category with new vocabulary (for example, ``audit clause'' becomes ``model escrow''). Second, the class mix shifts: litigation rises from 10\% to 36\% of documents while governance and contract notices shrink (Table~\ref{tab:composition}). Both changes are observable without labels being available, which is what allows the monitors to be scored.
 
@@ -99,24 +99,10 @@ Vietnamese & 40 & 0.242 & stress \\
 \label{tab:perlang}
 \end{table}
 
-\textbf{Error analysis.} Table~\ref{tab:error} separates documents that signpost their category from those that do not. Signposted documents are classified perfectly (accuracy 1.000, $n{=}133$), whereas unsignposted ones reach only 0.333 ($n{=}48$). The ceiling of this pipeline is therefore set by document salience rather than by model capacity. Errors concentrate from minority categories into governance (contract$\rightarrow$governance, 12 items; asset$\rightarrow$governance, 12 items), a bias created by the distractor sentences and the class prior.
+\textbf{Error analysis.} Separating documents that signpost their category from those that do not, signposted documents are classified perfectly (accuracy 1.000, macro-F1 1.000, $n{=}133$), whereas unsignposted ones reach only 0.333 (macro-F1 0.129, $n{=}48$). The ceiling of this pipeline is therefore set by document salience rather than by model capacity, which is the empirical form of Proposition~\ref{prop:salience}: Table~\ref{tab:salience} reports the decomposition for all three tiers and shows that the measured accuracy reaches the ceiling $C(\sigma,\pi)$ to within one percentage point. Errors concentrate from minority categories into governance (contract$\rightarrow$governance, 12 items; asset$\rightarrow$governance, 12 items), a bias created by the distractor sentences and the class prior.
 
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.4cm}}
-\toprule
-Condition & Docs & Accuracy & macro-F1 \\
-\midrule
-Category signposted & 133 & 1.000 & 1.000 \\
-Category not signposted & 48 & 0.333 & 0.129 \\
-\bottomrule
-\end{tabular}
-\caption{Performance decomposed by signposting (medium, core languages).}
-\label{tab:error}
-\end{table}
 
-\textbf{Sensitivity to representation and classifier.} Table~\ref{tab:ablation} varies features and classifier. All variants fall between 0.821 and 0.848, a spread of less than 0.03. Improving the representation does not improve performance, which is consistent with the error analysis: the bottleneck is document salience, not the representation.
+\textbf{Sensitivity to representation and classifier.} Table~\ref{tab:ablation} varies features and classifier. All variants fall between 0.821 and 0.848, a spread of less than 0.03. Improving the representation does not improve performance, which is consistent with the error analysis and with Corollary~\ref{cor:headroom}: with the signposted stratum already at accuracy 1.000, a better representation can act only on the unsignposted stratum, whose contribution is bounded by $(1-\sigma)(\pi_{\max}-A_u)$, which is zero here because $A_u$ already equals the prior.
 
 \begin{table}[htbp]
 \centering

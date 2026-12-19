@@ -35,14 +35,23 @@ lexsense/
 
 ## 📄 `paper/` — Manuscript (LaTeX)
 
-A LaTeX manuscript prepared for **Information Processing & Management** (Elsevier,
-SCIE, hybrid journal: the subscription route charges no publication fee and states no
-page limit or page charges). It uses Elsevier's official `elsarticle` class and an APA 7th
-reference list generated from the verified `.bib` (33 references checked against
-Crossref/arXiv). Because the journal reviews double-anonymized, the folder builds two
-PDFs: `main.pdf` (anonymized manuscript) and `title_page.pdf` (author details,
-acknowledgements, CRediT, declarations). `main.tex` `\input`s each section file in
-numeric order.
+A LaTeX manuscript prepared for **Language Resources and Evaluation** (Springer, SCIE,
+hybrid journal: the subscription route carries no APC and no page charges). The
+submission package is `paper/lre/` — a **single** `.tex` file on Springer's official
+`sn-jnl` template, with `sn-basic` author-year references, the `.bbl`, the figures and a
+cover letter. Because LRE reviews single-blind, the author is named in the manuscript.
+The same section files also build an `elsarticle` preprint (`paper/main.pdf`), so the two
+outputs cannot drift apart:
+
+```bash
+cd paper && python tools/make_lre_manuscript.py && cd lre && tectonic -X compile manuscript.tex
+cd paper && pdflatex main && pdflatex main        # author preprint
+```
+
+The paper now contains a formal section (Propositions 1–4 and Lemma 1 with proofs),
+2024–2026 literature throughout, and two new experiment groups (E9: theory checks,
+E10: permutation-calibrated monitors). `JOURNAL_SELECTION.md` records the 2026-12-18
+IP&M desk rejection, the Elsevier transfer suggestions and the ₩0 SCIE comparison.
 
 | File | Contents |
 |------|----------|
@@ -50,16 +59,18 @@ numeric order.
 | `001_title.tex` | Title |
 | `title_page.tex` | Separate title page: author, affiliation, corresponding author, acknowledgements, declarations |
 | `010_abstract.tex` · `011_keywords.tex` | Abstract (146 words, within the 250 limit) and keywords (5) |
-| `020_introduction.tex` | Problem framing, gap, four contributions, scope statement |
-| `040_background.tex` | Prior approaches, multilingual NLP/LLMs, benchmarks and reproducibility, drift monitoring, research gap |
+| `020_introduction.tex` | Problem framing, gap, five contributions (C1–C5), scope statement |
+| `040_background.tex` | Prior approaches, 2024–2026 legal NLP, benchmark validity, drift monitoring, factuality, positioning table |
 | `050_design.tex` | Five-module design, and the mapping between design and released code |
+| `045_theory.tex` | Salience decomposition and ceiling, re-terming bound, PSI refinement monotonicity, label-share contraction, structure-blind audit — with proofs and tests |
 | `065_evaluation.tex` | Benchmark construction (difficulty ladder, injected drift, splits) and measured results |
 | `067_extended_evaluation.tex` | Drift and label-free monitors, retraining recovery, auditability experiment |
 | `070_discussion.tex` | What the measurements establish, implications for information access research and practice, threats to validity |
 | `075_ethical_impact.tex` | Fairness (language gap), transparency, privacy, surveillance risk, oversight |
 | `085_limitation.tex` | Data, method, drift, audit and human-factor requirements; research agenda |
 | `090_conclusion.tex` | Contributions and next steps |
-| `reference-data.bib` · `095_references.tex` | 33 verified entries and the generated APA 7th reference list (`tools/make_references.py`) |
+| `reference-data.bib` · `095_references.tex` | 52 verified entries and the generated APA 7th reference list (`tools/make_references.py`) |
+| `lre/` | LRE submission package: `manuscript.tex`/`.pdf`/`.bbl`, `sn-jnl.cls`, `sn-basic.bst`, figures, `cover_letter.tex`/`.pdf`, `CHECKLIST.md` |
 | `main.tex` (preamble) | Elsevier `elsarticle` class, single column 12pt, author–year citations |
 | `fig-system_architecture.pdf` | Architecture diagram (vector) |
 | `fig-difficulty.png` · `fig-concept_drift.png` · `fig-drift_monitors.png` | Measured figures (300 dpi) |
@@ -69,8 +80,9 @@ numeric order.
 | `DATA_PROVENANCE_REVIEW.md` | Which claims are supported by which artefact; unsupported claims removed |
 | `REVIEWER_ACCEPT_TODO.md` | Reviewer objections and the P0/P1/P2 work that closes them |
 | `REPRODUCIBILITY.md` | Commands, environment, hashes, experiment-to-section map |
-| `REFERENCE_VERIFICATION.md` | Generated report of the Crossref/arXiv check for all 33 references |
+| `REFERENCE_VERIFICATION.md` | Generated report of the Crossref/arXiv check for all 52 references |
 | `tools/make_references.py` | Generates the APA 7th reference list from `reference-data.bib` |
+| `tools/make_lre_manuscript.py` | Flattens the section files into the single-file LRE manuscript |
 | `tools/verify_refs.py` | Reference verification script |
 | `tools/check_pdf.py` | Checks every page for content that leaves the text area |
 | `tools/make_architecture_figure.py` | Draws the vector architecture figure |
@@ -80,10 +92,11 @@ numeric order.
 ```bash
 cd paper
 python tools/make_references.py        # APA 7th list from reference-data.bib
-pdflatex main && pdflatex main         # anonymized manuscript -> main.pdf
-pdflatex title_page                    # separate title page -> title_page.pdf
-python tools/check_pdf.py main.pdf     # margins / page box: OK
-python tools/verify_refs.py            # 33 references, 0 problems
+pdflatex main && pdflatex main         # author preprint -> main.pdf
+python tools/make_lre_manuscript.py    # single-file LRE manuscript
+cd lre && tectonic -X compile manuscript.tex   # -> manuscript.pdf + .bbl
+python ../tools/check_pdf.py manuscript.pdf    # margins / page box: OK
+cd .. && python tools/verify_refs.py   # 52 references, 0 problems
 ```
 
 ---
@@ -95,7 +108,7 @@ code/
 ├── README.md                         # usage guide
 ├── Dockerfile                        # containerized runtime
 ├── pyproject.toml / requirements.txt # dependencies
-├── experiments/run_all.py            # E1-E8, writes paper/results/*
+├── experiments/run_all.py            # E1-E10, writes paper/results/*
 ├── scripts/reproduce.sh              # one command: data -> results -> tests -> PDF -> checks
 ├── scripts/generate_govsense_1k.py   # legacy v1 generator wrapper
 ├── src/lexsense/
@@ -108,7 +121,7 @@ code/
 │   ├── drift.py                      # PSI utility
 │   ├── audit.py                      # factuality-audit stub
 │   └── reporter.py                   # structured report renderer
-├── tests/                            # 24 unit and end-to-end tests
+├── tests/                            # 29 unit and end-to-end tests
 └── data/
     ├── govsense_1k/                  # v1 (legacy): titles leak the label → 100% accuracy
     └── govsense_v2/{easy,medium,hard}/  # v2 benchmark used in the paper

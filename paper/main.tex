@@ -1,20 +1,24 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Information Processing & Management (Elsevier) — submission build
+% Author preprint of the manuscript (Elsevier elsarticle).
 %
-% Journal facts used for this build, checked on the publisher's own pages
-% (2026-12-18):
-%   * SCIE: Web of Science Core Collection = Science Citation Index Expanded
-%     | Social Sciences Citation Index (Clarivate Master Journal List,
-%     ISSN 0306-4573); also listed in the journal's Guide for Authors
-%     ("ranked by ... Science Citation Index Expanded, Social Sciences
-%     Citation Index, Scopus ...").
-%   * Cost: hybrid journal. Subscription route: "No publication fee charged
-%     to authors" (journal home). APC USD 3,350 applies only to open access.
-%   * No page limit or page charge is stated in the Guide for Authors.
-%   * Abstract <= 250 words, 1-7 keywords, APA 7th references (alphabetical),
-%     double-anonymized review: this file is the ANONYMIZED manuscript; the
-%     author details are in title_page.pdf.
-%   * Template: elsarticle (Elsevier's official LaTeX class).
+% The submission build for the current target journal --- Language Resources
+% and Evaluation (Springer, SCIE, subscription route at no cost) --- is
+%     python tools/make_lre_manuscript.py  ->  lre/manuscript.tex
+% built on the Springer Nature class sn-jnl (single .tex file, as that journal
+% requires). This file is kept because it renders the same section files in a
+% neutral single-column 12pt layout that is convenient for reading, and because
+% it documents the 2026-12-18 submission to Information Processing & Management
+% (manuscript number IPM-D-26-11101) that was desk-rejected on 2026-12-18.
+%
+% Journal facts of the LRE build, checked on the publisher's pages:
+%   * SCIE: Web of Science Core Collection, Science Citation Index Expanded
+%     (ISSN 1574-020X / 1574-0218).
+%   * Hybrid journal: "Authors can also choose to publish under the
+%     subscription publishing model (no APC charges apply)"; optional OA APC
+%     GBP 2,590 / USD 3,590 / EUR 2,890.
+%   * Abstract 150-250 words, 4-6 keywords, name-year citations with an
+%     alphabetical reference list (APA 7 encouraged), single-blind review.
+%   * No page charges; full-length papers are typically 18-25 pages.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \documentclass[preprint,12pt,authoryear]{elsarticle}
 
@@ -45,7 +49,9 @@
 }
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 \newtheorem{definition}{Definition}
 \newtheorem{example}{Example}
 \newtheorem{remark}{Remark}
@@ -72,6 +78,9 @@
 \section{LexSense: Design and Implementation}\label{sec:lexsense}
 \input{050_design.tex}
 
+\section{A Theory of Salience, Re-terming and Monitorability}\label{sec:theory}
+\input{045_theory.tex}
+
 \section{Benchmark and Evaluation}\label{sec:evaluation}
 \input{065_evaluation.tex}
 
@@ -91,10 +100,9 @@
 \input{090_conclusion.tex}
 
 \section*{CRediT authorship contribution statement}
-The sole author is responsible for all CRediT roles: Conceptualization, Data
+\noindent\textbf{Geunsik Lim} (Sungkyunkwan University, leemgs@g.skku.edu, ORCID 0000-0003-1845-7132) is responsible for all CRediT roles: Conceptualization, Data
 curation, Formal analysis, Investigation, Methodology, Software, Validation,
 Visualization, Writing -- original draft, and Writing -- review and editing.
-The named statement appears on the title page.
 
 \section*{Declaration of competing interest}
 The author declares that he has no known competing financial interests or
@@ -108,14 +116,13 @@ public, commercial, or not-for-profit sectors.
 \section*{Data availability}
 The benchmark generator, the reference implementation, the experiment scripts
 that produce every number in this paper, and the machine-readable result files
-are released in a project repository that is private during review to preserve
-anonymity and made public on acceptance. The corpus is regenerated
-deterministically from a seed by
+are archived in the project repository at \url{https://github.com/leemgs/lexsense},
+which is private while the manuscript is under review and made public on
+acceptance. The corpus is regenerated deterministically from a seed by
 \path{python -m lexsense.ingest.generator_govsense2 --out <dir> --difficulty <level>},
 and all reported results are reproduced with
 \path{python experiments/run_all.py}; the repository therefore holds the
-data, code and protocols needed to reproduce the study. The repository URL is
-given on the title page, withheld here to preserve anonymized review.
+data, code and protocols needed to reproduce the study.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the author used generative AI assistants

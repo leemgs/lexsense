@@ -1,0 +1,49 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Cover letter — Language Resources and Evaluation (Springer)
+% Language Resources and Evaluation asks that the cover letter carry, for each
+% author, a verified ORCID profile, a university homepage with a research
+% profile, or an up-to-date CV. The ORCID and the homepage are given below.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{parskip}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\pagestyle{empty}
+\begin{document}
+
+\noindent Geunsik Lim\\
+Department of Electrical and Computer Engineering, Sungkyunkwan University\\
+2066 Seobu-ro, Jangan-gu, Suwon 16419, Gyeonggi-do, South Korea\\
+\url{leemgs@g.skku.edu} \textperiodcentered{} ORCID \url{https://orcid.org/0000-0003-1845-7132}\\
+\url{https://leemgs.github.io} (research profile and publication list)\\
+19 December 2026
+
+\vspace{1.2em}
+\noindent The Editors-in-Chief\\
+\emph{Language Resources and Evaluation}
+
+\vspace{1.2em}
+\noindent Dear Professor Calzolari, Professor Ide, and the Editorial Board,
+
+\noindent I am pleased to submit the manuscript ``LexSense: A Reproducible Framework and Diagnostic Benchmark for Multilingual Access to Legal and Government Information'' for consideration as a Full Length Paper in \emph{Language Resources and Evaluation}.
+
+\textbf{What the manuscript contributes.} The paper reports a language resource, the protocol for evaluating systems built on it, and a formal analysis of what that protocol can establish. \emph{GovSense-1k v2} is a reproducible diagnostic benchmark of 1,200 English, Korean and French documents plus 120 low-resource stress documents, generated deterministically from a seed; it declares its own difficulty through a label-salience ladder (0.95/0.75/0.55) and a three-month drift regime in which class vocabulary is re-termed and the class mix shifts. The resource is paired with \emph{LexSense}, a five-module reference implementation of change detection, multilingual classification, evidence-linked reporting and audit, and with five distribution-free statements that predict the behaviour of a classifier and of a deployment monitor under those conditions: a salience decomposition and an accuracy ceiling, a re-terming bound with a measurable carry-over term, a proof that the Population Stability Index is monotone under bin refinement, a contraction bound for predicted-label-share monitors, and a lemma showing that structure-blind audits cannot certify factuality. All results are reproduced by one command, and the test suite (29 tests) passes on a clean checkout.
+
+\textbf{Why it fits the journal.} The journal is devoted to the creation, annotation and use of language resources, and to the evaluation of resources, technologies and applications, including benchmarking. The manuscript is exactly of that kind: a documented multilingual resource for legal and governmental text, a declared evaluation protocol, measurements across three core and three low-resource languages, and an analysis of how the resource's own conditions bound what any model evaluated on it can achieve. It speaks to readers working on multilingual and low-resource evaluation, on legal and public-sector text, and on the evaluation of deployed systems; the journal's recent publication of legal information-retrieval benchmarks (for example the JU\'A benchmark for Brazilian legal collections) shows the readership for this line of work.
+
+\textbf{Main findings.} Along the salience ladder the released lexical baseline reaches macro-F1 0.984, 0.830 and 0.683, and its accuracy tracks the ceiling predicted by the salience decomposition to within 0.005; documents that do not signpost their category are classified at 0.338, statistically indistinguishable from the 0.332 class prior. Under injected drift, macro-F1 falls from 0.893 to 0.598, and a permutation-calibrated input-side monitor detects the shift a month before the performance collapse ($p=0.012$) while output-side monitors do not, which the contraction bound explains. A length-based factuality audit detects only one of three injected faults, and the structure-blindness lemma explains why that is structural rather than accidental.
+
+\textbf{Publication route and declarations.} I request publication under the \textbf{subscription} route; no article processing charge is requested. The manuscript is prepared with the Springer Nature \LaTeX{} template as a single source file, with the bibliography and all figures included. The work is original, is not under consideration elsewhere, and the author has no competing interests. The benchmark, the implementation and the result files are archived in the project repository and will be made public on acceptance.
+
+I would be glad to provide any further information the editors require, and I can shorten or restructure the manuscript if the editors consider its length beyond what the journal prefers.
+
+\vspace{1em}
+\noindent Yours sincerely,
+
+\vspace{1.2em}
+\noindent Geunsik Lim
+
+\end{document}

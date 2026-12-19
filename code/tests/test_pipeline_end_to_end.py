@@ -76,7 +76,7 @@ def test_psi_helpers_agree_on_reference_month():
 def test_committed_results_match_the_documented_schema():
     results = json.loads((CODE_ROOT.parent / "paper" / "results" / "results.json")
                          .read_text(encoding="utf-8"))
-    for key in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "data_sha256"):
+    for key in ("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "data_sha256"):
         assert key in results
     assert results["synthetic"] is True
     assert set(results["e1"]["summary"]) == {"easy", "medium", "hard"}

@@ -485,6 +485,315 @@ def experiment_drift_sensitivity(rates=(0.3, 0.7, 1.0), bin_grid=(5, 10, 20)):
 
 
 # --------------------------------------------------------------------------
+# E9: tests of the formal propositions (salience ceiling, re-terming
+#     decomposition, PSI refinement monotonicity, label-share contraction)
+# --------------------------------------------------------------------------
+def experiment_theory_checks():
+    from sklearn.metrics import confusion_matrix
+
+    # (a) Salience decomposition and ceiling over the difficulty ladder.
+    ladder = {}
+    pooled = {"n": 0, "n_sign": 0, "correct_sign": 0, "n_unsign": 0,
+              "class_counts": {l: 0 for l in LABELS}}
+    for difficulty in DIFFICULTIES:
+        out = ensure_corpus(difficulty)
+        train, test = load(out / "train.jsonl"), load(out / "test.jsonl")
+        _, pred = fit_eval(train, test)
+        gold = [i["category"] for i in test]
+        main = [k for k, i in enumerate(test) if i["language"] in MAIN_LANGS]
+        idx_sign = [k for k in main if test[k].get("signposted")]
+        idx_unsign = [k for k in main if not test[k].get("signposted")]
+        acc_sign = float(np.mean([gold[k] == pred[k] for k in idx_sign])) if idx_sign else None
+        acc_unsign = float(np.mean([gold[k] == pred[k] for k in idx_unsign])) if idx_unsign else None
+        n_main = len(main)
+        sigma_hat = len(idx_sign) / n_main
+        counts = Counter(gold[k] for k in main)
+        pi_max = max(counts.values()) / n_main
+        acc = float(np.mean([gold[k] == pred[k] for k in main]))
+        # Proposition 1: A*(sigma) <= sigma + (1 - sigma) * pi_max.
+        bound_empirical = sigma_hat * 1.0 + (1.0 - sigma_hat) * pi_max
+        decomposition = sigma_hat * acc_sign + (1.0 - sigma_hat) * acc_unsign
+        headroom = sigma_hat * (1.0 - acc_sign) + (1.0 - sigma_hat) * max(pi_max - acc_unsign, 0.0)
+        ladder[difficulty] = {
+            "n_main": n_main,
+            "n_signposted": len(idx_sign),
+            "n_unsignposted": len(idx_unsign),
+            "sigma_design": json.loads((out / "meta.json").read_text(encoding="utf-8"))["label_salience"],
+            "sigma_empirical": round(sigma_hat, 4),
+            "accuracy": round(acc, 4),
+            "accuracy_signposted": round(acc_sign, 4) if acc_sign is not None else None,
+            "accuracy_unsignposted": round(acc_unsign, 4) if acc_unsign is not None else None,
+            "pi_max": round(pi_max, 4),
+            "ceiling_bound_empirical": round(bound_empirical, 4),
+            "decomposition": round(decomposition, 4),
+            "decomposition_residual": round(abs(decomposition - acc), 8),
+            "headroom": round(headroom, 4),
+        }
+        pooled["n"] += n_main
+        pooled["n_sign"] += len(idx_sign)
+        pooled["correct_sign"] += sum(gold[k] == pred[k] for k in idx_sign)
+        pooled["n_unsign"] += len(idx_unsign)
+        for l in LABELS:
+            pooled["class_counts"][l] += counts.get(l, 0)
+    pooled["accuracy_signposted"] = round(pooled["correct_sign"] / pooled["n_sign"], 4)
+    # Unsignposted accuracy over the pooled core test split, recomputed exactly
+    # from the per-difficulty predictions (no rounding in intermediate steps).
+    correct_unsign = 0
+    for difficulty in DIFFICULTIES:
+        out = ensure_corpus(difficulty)
+        train, test = load(out / "train.jsonl"), load(out / "test.jsonl")
+        _, pred = fit_eval(train, test)
+        gold = [i["category"] for i in test]
+        main = [k for k, i in enumerate(test) if i["language"] in MAIN_LANGS]
+        correct_unsign += sum(gold[k] == pred[k] for k in main if not test[k].get("signposted"))
+    pooled["accuracy_unsignposted"] = round(correct_unsign / pooled["n_unsign"], 4)
+    pooled["pi_max"] = round(max(pooled["class_counts"].values()) / pooled["n"], 4)
+    # Design-level ceiling for the medium tier: sigma + (1 - sigma) * pi_max.
+    medium = ladder["medium"]
+    pooled["medium_bound_design"] = round(0.75 + 0.25 * medium["pi_max"], 4)
+
+    # (b) Re-terming decomposition on the three drift months (medium tier).
+    out = ensure_corpus("medium")
+    corpus = [i for i in load(out / "govsense_v2.jsonl") if i["language"] in MAIN_LANGS]
+    months = gen.MONTHS
+    by_month = {m: [i for i in corpus if i["month"] == m] for m in months}
+    model = make_pipeline("lr", "word", (1, 2))
+    model.fit([text_of(i) for i in by_month[months[0]]],
+              [i["category"] for i in by_month[months[0]]])
+    drift_decomp = []
+    for m in months:
+        items = by_month[m]
+        pred = list(model.predict([text_of(i) for i in items]))
+        gold = [i["category"] for i in items]
+        n = len(items)
+        sigma_m = float(np.mean([bool(i.get("signposted")) for i in items]))
+        idx_old_sign = [k for k, i in enumerate(items) if i.get("signposted") and i.get("era") == "old"]
+        idx_new_sign = [k for k, i in enumerate(items) if i.get("signposted") and i.get("era") == "new"]
+        idx_neutral = [k for k, i in enumerate(items) if not i.get("signposted")]
+        acc_old = float(np.mean([gold[k] == pred[k] for k in idx_old_sign])) if idx_old_sign else None
+        acc_new = float(np.mean([gold[k] == pred[k] for k in idx_new_sign])) if idx_new_sign else None
+        acc_neutral = float(np.mean([gold[k] == pred[k] for k in idx_neutral])) if idx_neutral else None
+        rho_hat = (len(idx_new_sign) / (len(idx_old_sign) + len(idx_new_sign))
+                   if (idx_old_sign or idx_new_sign) else 0.0)
+        counts = Counter(gold)
+        pi_max_m = max(counts.values()) / n
+        acc_m = float(np.mean([gold[k] == pred[k] for k in range(n)]))
+        if acc_new is not None:
+            retern_acc = sigma_m * ((1.0 - rho_hat) * acc_old + rho_hat * acc_new) \
+                         + (1.0 - sigma_m) * acc_neutral
+            eff_salience = sigma_m * (1.0 - rho_hat)
+            disjoint_bound = eff_salience + (1.0 - eff_salience) * pi_max_m
+            carry_excess = acc_new - acc_neutral
+        else:
+            retern_acc = sigma_m * acc_old + (1.0 - sigma_m) * acc_neutral
+            eff_salience = sigma_m
+            disjoint_bound = sigma_m + (1.0 - sigma_m) * pi_max_m
+            carry_excess = None
+        drift_decomp.append({
+            "month": m,
+            "n": n,
+            "sigma": round(sigma_m, 4),
+            "rho_hat": round(rho_hat, 4),
+            "effective_salience": round(eff_salience, 4),
+            "accuracy": round(acc_m, 4),
+            "accuracy_old_signposted": round(acc_old, 4) if acc_old is not None else None,
+            "accuracy_retermed_signposted": round(acc_new, 4) if acc_new is not None else None,
+            "accuracy_unsignposted": round(acc_neutral, 4) if acc_neutral is not None else None,
+            "carry_over_excess": round(carry_excess, 4) if carry_excess is not None else None,
+            "pi_max": round(pi_max_m, 4),
+            "disjoint_lexicon_bound": round(disjoint_bound, 4),
+            "decomposition": round(retern_acc, 4),
+            "decomposition_residual": round(abs(retern_acc - acc_m), 8),
+        })
+
+    # (c) PSI refinement monotonicity on the first principal component.
+    svd = Pipeline([
+        ("tfidf", TfidfVectorizer(ngram_range=(1, 2))),
+        ("svd", TruncatedSVD(n_components=1, random_state=0)),
+    ]).fit([text_of(i) for i in by_month[months[0]]])
+    proj = {m: svd.transform([text_of(i) for i in by_month[m]]).ravel() for m in months}
+    bin_grid = [2, 4, 5, 8, 10, 16, 20, 40]
+    psi_by_bins = {str(b): round(psi(proj[months[0]], proj[months[2]], bins=b), 4) for b in bin_grid}
+    chains = {
+        "powers_of_two": {"bins": [2, 4, 8, 16],
+                          "values": [psi_by_bins[str(b)] for b in [2, 4, 8, 16]]},
+        "five_times_powers_of_two": {"bins": [5, 10, 20, 40],
+                                     "values": [psi_by_bins[str(b)] for b in [5, 10, 20, 40]]},
+    }
+    for ch in chains.values():
+        ch["monotone_nondecreasing"] = all(a <= b + 1e-12 for a, b in zip(ch["values"], ch["values"][1:]))
+    non_nested = {"bins_10": psi_by_bins["10"], "bins_16": psi_by_bins["16"],
+                  "explanation": "equal-width grids that do not nest are not ordered by refinement"}
+
+    # (c') Null calibration: PSI between two random halves of the reference month,
+    # i.e. two samples that come from the same distribution by construction.
+    rng = np.random.default_rng(0)
+    ref_proj = proj[months[0]]
+    null_calibration = {}
+    for b in bin_grid:
+        draws = []
+        for _ in range(100):
+            idx = rng.permutation(len(ref_proj))
+            half = len(ref_proj) // 2
+            draws.append(psi(ref_proj[idx[:half]], ref_proj[idx[half:]], bins=b))
+        draws = np.asarray(draws)
+        null_calibration[str(b)] = {
+            "mean": round(float(draws.mean()), 4),
+            "p95": round(float(np.percentile(draws, 95)), 4),
+            "share_at_or_above_alert_0_1": round(float(np.mean(draws >= 0.1)), 4),
+            "share_at_or_above_alarm_0_2": round(float(np.mean(draws >= 0.2)), 4),
+        }
+    # Sample-size scaling of the same null (10 bins): PSI grows as the sample shrinks.
+    null_by_size = {}
+    for side in (50, 100, 200):
+        draws = []
+        for _ in range(100):
+            idx = rng.permutation(len(ref_proj))
+            draws.append(psi(ref_proj[idx[:side]], ref_proj[idx[side:2 * side]], bins=10))
+        draws = np.asarray(draws)
+        null_by_size[str(side)] = {"mean": round(float(draws.mean()), 4),
+                                   "p95": round(float(np.percentile(draws, 95)), 4)}
+
+    # (d) Label-share monitor contraction (predicted share vs gold share).
+    def _tv(a, b):
+        a = np.asarray(a, dtype=float)
+        b = np.asarray(b, dtype=float)
+        return float(0.5 * np.abs(a / a.sum() - b / b.sum()).sum())
+
+    gold_counts = {m: [sum(1 for i in by_month[m] if i["category"] == l) for l in LABELS]
+                   for m in months}
+    pred_counts = {}
+    for m in months:
+        pl = list(model.predict([text_of(i) for i in by_month[m]]))
+        pred_counts[m] = [pl.count(l) for l in LABELS]
+
+    # Expected confusion matrix of the reference-month model (rows predicted, cols gold).
+    ref_gold = [i["category"] for i in by_month[months[0]]]
+    ref_pred = list(model.predict([text_of(i) for i in by_month[months[0]]]))
+    cm = confusion_matrix(ref_gold, ref_pred, labels=LABELS)  # rows gold, cols pred
+    M = (cm / cm.sum(axis=1, keepdims=True)).T  # rows pred, columns gold, columns sum to 1
+    label_monitor = []
+    for m in months:
+        label_monitor.append({
+            "month": m,
+            "gold_share": [round(c / sum(gold_counts[m]), 4) for c in gold_counts[m]],
+            "pred_share": [round(c / sum(pred_counts[m]), 4) for c in pred_counts[m]],
+            "psi_gold_share_oracle": round(psi_categorical(gold_counts[months[0]], gold_counts[m]), 4),
+            "psi_pred_share": round(psi_categorical(pred_counts[months[0]], pred_counts[m]), 4),
+            "tv_gold_share": round(_tv(gold_counts[months[0]], gold_counts[m]), 4),
+            "tv_pred_share": round(_tv(pred_counts[months[0]], pred_counts[m]), 4),
+        })
+    counterfactual = []
+    pi_ref = np.asarray(gold_counts[months[0]], dtype=float)
+    pi_ref = pi_ref / pi_ref.sum()
+    for m in months[1:]:
+        pi_m = np.asarray(gold_counts[m], dtype=float)
+        pi_m = pi_m / pi_m.sum()
+        q_ref, q_m = M @ pi_ref, M @ pi_m
+        tv_gold = _tv(pi_ref, pi_m)
+        tv_cf = _tv(q_ref, q_m)
+        counterfactual.append({
+            "month": m,
+            "tv_gold_share": round(tv_gold, 4),
+            "tv_pred_share_label_shift_only": round(tv_cf, 4),
+            "contraction_ratio": round(tv_cf / tv_gold, 4) if tv_gold else None,
+            "holds_contraction_bound": bool(tv_cf <= tv_gold + 1e-12),
+        })
+
+    return {
+        "ladder_decomposition": ladder,
+        "pooled_ladder": pooled,
+        "drift_decomposition": drift_decomp,
+        "psi_refinement": {"by_bins": psi_by_bins, "chains": chains, "non_nested": non_nested,
+                           "null_calibration_same_month_halves": null_calibration,
+                           "null_by_side_size_10_bins": null_by_size},
+        "label_share_monitor": {
+            "monthly": label_monitor,
+            "confusion_matrix_pred_by_gold": np.round(M, 4).tolist(),
+            "label_shift_counterfactual": counterfactual,
+        },
+    }
+
+
+# --------------------------------------------------------------------------
+# E10: permutation-calibrated monitors (the threshold verdict, replaced by a
+# test that controls the false-alarm rate for the actual sample sizes)
+# --------------------------------------------------------------------------
+def experiment_calibrated_monitors(n_perm: int = 500, bins: int = 10,
+                                   seed: int = 20241219):
+    out = ensure_corpus("medium")
+    corpus = [i for i in load(out / "govsense_v2.jsonl") if i["language"] in MAIN_LANGS]
+    months = gen.MONTHS
+    by_month = {m: [i for i in corpus if i["month"] == m] for m in months}
+    base = by_month[months[0]]
+    model = make_pipeline("lr", "word", (1, 2))
+    model.fit([text_of(i) for i in base], [i["category"] for i in base])
+    svd = Pipeline([
+        ("tfidf", TfidfVectorizer(ngram_range=(1, 2))),
+        ("svd", TruncatedSVD(n_components=1, random_state=0)),
+    ]).fit([text_of(i) for i in base])
+    proj = {m: svd.transform([text_of(i) for i in by_month[m]]).ravel() for m in months}
+    conf = {m: confidence_of(model, by_month[m]).max(axis=1) for m in months}
+    pred = {m: list(model.predict([text_of(i) for i in by_month[m]])) for m in months}
+    counts = {m: [pred[m].count(l) for l in LABELS] for m in months}
+    rng = np.random.default_rng(seed)
+
+    def permutation_p(ref_values, cur_values, statistic):
+        obs = statistic(ref_values, cur_values)
+        pool = np.concatenate([np.asarray(ref_values), np.asarray(cur_values)])
+        n_ref = len(ref_values)
+        null = []
+        for _ in range(n_perm):
+            idx = rng.permutation(len(pool))
+            null.append(statistic(pool[idx[:n_ref]], pool[idx[n_ref:]]))
+        null = np.asarray(null)
+        return {
+            "observed": round(float(obs), 4),
+            "null_mean": round(float(null.mean()), 4),
+            "null_p95": round(float(np.percentile(null, 95)), 4),
+            "p_value": round(float(np.mean(null >= obs)), 4),
+            "permutations": n_perm,
+        }
+
+    rows = []
+    for m in months:
+        bin_counts = np.histogram(proj[m], bins=np.histogram_bin_edges(proj[m], bins=bins))[0]
+        rows.append({
+            "month": m,
+            "feature_psi": permutation_p(
+                proj[months[0]], proj[m], lambda a, b: psi(a, b, bins=bins)),
+            "confidence_psi": permutation_p(
+                conf[months[0]], conf[m], lambda a, b: psi(a, b, bins=bins)),
+            "pred_label_share_psi": permutation_p(
+                pred[months[0]], pred[m],
+                lambda a, b: psi_categorical([list(a).count(l) for l in LABELS],
+                                             [list(b).count(l) for l in LABELS])),
+            "empty_feature_bins_in_month": int((bin_counts == 0).sum()),
+        })
+    # For the reference month the observed statistic is zero by construction; the
+    # permutation p-value there is 1.0 and is reported as a sanity check.
+    for row in rows:
+        for key in ("feature_psi", "confidence_psi", "pred_label_share_psi"):
+            row[key]["significant_at_0_05"] = bool(row[key]["p_value"] <= 0.05)
+
+    # Same test for the feature monitor at several binnings: the fixed verdict
+    # and the calibrated verdict can disagree in both directions.
+    by_bins = {}
+    for b in (5, 10, 20):
+        by_bins[str(b)] = {}
+        for m in months:
+            test = permutation_p(proj[months[0]], proj[m], lambda a, c, b=b: psi(a, c, bins=b))
+            test["fixed_threshold_verdict"] = psi_verdict(test["observed"])
+            test["significant_at_0_05"] = bool(test["p_value"] <= 0.05)
+            by_bins[str(b)][m] = test
+    return {"bins": bins, "n_perm": n_perm, "rows": rows,
+            "feature_psi_by_bins": by_bins,
+            "alarm": {m: psi_verdict(psi(proj[months[0]], proj[m], bins=bins))
+                      for m in months},
+            "thresholds": {"alert": PSI_ALERT, "alarm": PSI_ALARM}}
+
+
+# --------------------------------------------------------------------------
 # Figures
 # --------------------------------------------------------------------------
 def make_figures(results, paper_dir: Path):
@@ -577,6 +886,8 @@ def main():
         "e6": experiment_error_analysis(),
         "e7": experiment_seed_sensitivity(),
         "e8": experiment_drift_sensitivity(),
+        "e9": experiment_theory_checks(),
+        "e10": experiment_calibrated_monitors(),
     }
     results["data_sha256"] = {
         d: sha256(ROOT / "data" / "govsense_v2" / d / "govsense_v2.jsonl")
@@ -674,6 +985,87 @@ def write_markdown(results, path: Path):
         m1, m3 = values[0], values[-1]
         p5, p10, p20 = (r["psi_feature_by_bins"][int(k)] for k in (5, 10, 20))
         lines.append(f"| {r['drift_rate']} | {m1:.3f} | {m3:.3f} | {r['drop']:+.3f} | {p5} | {p10} | {p20} |")
+
+    e9 = results.get("e9")
+    if e9:
+        lines += ["", "## E9. Theory checks (Propositions 1–4)", "",
+                  "### E9a. Salience decomposition and ceiling (core test split)", "",
+                  "| difficulty | sigma_design | sigma_emp | acc(signposted) | acc(unsignposted) | accuracy | pi_max | ceiling bound (empirical) | headroom |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for d in DIFFICULTIES:
+            row = e9["ladder_decomposition"][d]
+            lines.append(
+                f"| {d} | {row['sigma_design']} | {row['sigma_empirical']} | "
+                f"{row['accuracy_signposted']} | {row['accuracy_unsignposted']} | {row['accuracy']} | "
+                f"{row['pi_max']} | {row['ceiling_bound_empirical']} | {row['headroom']} |")
+        pl = e9["pooled_ladder"]
+        lines += ["",
+                  f"- pooled: signposted accuracy {pl['accuracy_signposted']} (n={pl['n_sign']}), "
+                  f"unsignposted accuracy {pl['accuracy_unsignposted']} (n={pl['n_unsign']}) vs prior pi_max {pl['pi_max']}",
+                  f"- medium design ceiling sigma + (1-sigma)*pi_max = {pl['medium_bound_design']}", "",
+                  "### E9b. Re-terming decomposition (medium tier, model trained on 2024-07)", "",
+                  "| month | sigma | rho | effective salience | acc | acc(old signposted) | acc(re-termed signposted) | acc(unsignposted) | carry-over excess | pi_max | disjoint-lexicon bound | decomposition |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for row in e9["drift_decomposition"]:
+            lines.append(
+                f"| {row['month']} | {row['sigma']} | {row['rho_hat']} | {row['effective_salience']} | "
+                f"{row['accuracy']} | {row['accuracy_old_signposted']} | {row['accuracy_retermed_signposted']} | "
+                f"{row['accuracy_unsignposted']} | {row['carry_over_excess']} | {row['pi_max']} | "
+                f"{row['disjoint_lexicon_bound']} | {row['decomposition']} |")
+        pr = e9["psi_refinement"]
+        lines += ["", "### E9c. PSI under bin refinement (medium, 2024-09 vs 2024-07, PC1)", "",
+                  "| bins | PSI |", "|---|---|"]
+        for b in [2, 4, 5, 8, 10, 16, 20, 40]:
+            lines.append(f"| {b} | {pr['by_bins'][str(b)]} |")
+        for name, ch in pr["chains"].items():
+            lines.append(f"- {name}: bins {ch['bins']} -> {ch['values']} ; monotone={ch['monotone_nondecreasing']}")
+        lines.append(f"- non-nested grids (10 vs 16 bins): {pr['non_nested']['bins_10']} vs {pr['non_nested']['bins_16']}")
+        lines += ["", "Null calibration: PSI between two random halves of the reference month "
+                  "(same distribution by construction, n=200 per half).", "",
+                  "| bins | null mean | null p95 | share >= alert (0.1) | share >= alarm (0.2) |",
+                  "|---|---|---|---|---|"]
+        for b in [2, 4, 5, 8, 10, 16, 20, 40]:
+            nc = pr["null_calibration_same_month_halves"][str(b)]
+            lines.append(f"| {b} | {nc['mean']} | {nc['p95']} | {nc['share_at_or_above_alert_0_1']} | "
+                         f"{nc['share_at_or_above_alarm_0_2']} |")
+        lines.append("")
+        lines.append("Null mean and 95th percentile at 10 bins as a function of documents per side "
+                     "(PSI grows as the sample shrinks): " +
+                     "; ".join(f"{k} per side: {v['mean']} / {v['p95']}"
+                               for k, v in pr["null_by_side_size_10_bins"].items()))
+        lm = e9["label_share_monitor"]
+        lines += ["", "### E9d. Label-share monitor contraction (medium tier)", "",
+                  "| month | gold share | predicted share | gold-share PSI (oracle) | predicted-share PSI | TV gold | TV pred |",
+                  "|---|---|---|---|---|---|---|"]
+        for row in lm["monthly"]:
+            lines.append(
+                f"| {row['month']} | {row['gold_share']} | {row['pred_share']} | "
+                f"{row['psi_gold_share_oracle']} | {row['psi_pred_share']} | "
+                f"{row['tv_gold_share']} | {row['tv_pred_share']} |")
+        lines += ["", "| pure label-shift counterfactual | TV gold | TV pred (M pi) | contraction | bound |",
+                  "|---|---|---|---|---|"]
+        for row in lm["label_shift_counterfactual"]:
+            lines.append(
+                f"| {row['month']} | {row['tv_gold_share']} | {row['tv_pred_share_label_shift_only']} | "
+                f"{row['contraction_ratio']} | {row['holds_contraction_bound']} |")
+
+    e10 = results.get("e10")
+    if e10:
+        lines += ["", "## E10. Permutation-calibrated monitors (500 permutations, 10 bins)", "",
+                  "| month | feature PSI (obs / p95 / p) | confidence PSI (obs / p95 / p) | label-share PSI (obs / p95 / p) | empty feature bins |",
+                  "|---|---|---|---|---|"]
+        for row in e10["rows"]:
+            f, c, l = row["feature_psi"], row["confidence_psi"], row["pred_label_share_psi"]
+            lines.append(
+                f"| {row['month']} | {f['observed']} / {f['null_p95']} / {f['p_value']} | "
+                f"{c['observed']} / {c['null_p95']} / {c['p_value']} | "
+                f"{l['observed']} / {l['null_p95']} / {l['p_value']} | {row['empty_feature_bins_in_month']} |")
+        lines += ["", "Feature monitor across binnings (observed PSI / permutation p / fixed verdict / calibrated verdict):", "",
+                  "| bins | month | observed | p | fixed verdict | significant |", "|---|---|---|---|---|---|"]
+        for b, per_month in e10["feature_psi_by_bins"].items():
+            for m, t in per_month.items():
+                lines.append(f"| {b} | {m} | {t['observed']} | {t['p_value']} | "
+                             f"{t['fixed_threshold_verdict']} | {t['significant_at_0_05']} |")
 
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

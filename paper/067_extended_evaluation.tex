@@ -1,4 +1,4 @@
-\subsection{Concept Drift and Monitors}
+\subsection{Concept Drift and Monitors}\label{sec:drift}
 Regulatory environments change over time. This section measures (i) how much vocabulary re-terming and class-mix shift degrade performance, (ii) whether label-free monitors detect the degradation in advance, and (iii) how much retraining recovers. A model trained on the July 2024 corpus was applied to August and September data (Table~\ref{tab:drift}).
 
 \begin{table}[htbp]
@@ -15,13 +15,13 @@ Month & Docs & macro-F1 & Feature PSI (PC1) & Confidence PSI & Label-share PSI \
 2024-09 & 400 & 0.598 & 0.129 (alert) & 1.619 (alarm) & 0.074 (stable) \\
 \bottomrule
 \end{tabular}
-\caption{Monthly performance of the July-trained model and three label-free drift monitors. Thresholds are fixed at PSI $<$0.1 stable, $0.1\le$PSI$<$0.2 alert and PSI$\ge$0.2 alarm.}
+\caption{Monthly performance of the July-trained model and three label-free drift monitors. Thresholds are fixed at PSI $<$0.1 stable, $0.1\le$PSI$<$0.2 alert and PSI$\ge$0.2 alarm, with 10 bins for the continuous monitors; Section~\ref{sec:calibrated} calibrates these verdicts against a permutation null.}
 \label{tab:drift}
 \end{table}
 
-Performance falls from 0.893 to 0.598 ($-0.295$ in September). The drop combines two factors: vocabulary re-terming applied to 70\% of the third-month documents invalidates the word--category association learned in July, and the class-mix shift moves litigation from 10\% to 36\%, so the prior learned in July no longer matches the deployment stream.
+Performance falls from 0.893 to 0.598 ($-0.295$ in September). The drop combines two factors, and Proposition~\ref{prop:retern} separates them quantitatively: vocabulary re-terming applied to 71\% of the third-month signposted documents reduces effective salience to 0.208 while nominal salience stays at 0.713, and the class-mix shift moves litigation from 10\% to 36\%, so the prior learned in July no longer matches the deployment stream. Table~\ref{tab:retern} reports the decomposition; the carry-over excess of 0.212 shows that a fifth of the accuracy on re-termed documents survives through shared vocabulary, which is why the loss is 0.30 rather than the 0.40 that a disjoint-lexicon assumption would predict.
 
-The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (alarm) in August, when the performance loss was only 0.10, and returned to 0.129 (alert) in September; it therefore gave its warning a month before the collapse. \textbf{Confidence PSI} stayed at 0.076 (stable) in August and jumped to 1.619 in September, that is, after performance had already fallen. \textbf{Predicted-label-share PSI} declared both months stable: the model's output distribution remained insensitive to the changing class mix, which exposes the circularity of monitoring a model through its own outputs.
+The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (alarm) in August, when the performance loss was only 0.10, and returned to 0.129 (alert) in September; it therefore gave its warning a month before the collapse. \textbf{Confidence PSI} stayed at 0.076 (stable) in August and jumped to 1.619 in September, that is, after performance had already fallen. \textbf{Predicted-label-share PSI} declared both months stable: the model's output distribution remained insensitive to the changing class mix, which is the behaviour that Proposition~\ref{prop:label-share} predicts (the monitor observes a contraction of the label shift, and here a contraction by a factor of 0.85 at most, which the threshold does not resolve).
 
 \begin{figure}[htbp]
 \centering
@@ -30,7 +30,7 @@ The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (al
 \label{fig:drift}
 \end{figure}
 
-\textbf{Recovery by retraining.} Retraining on July and August restores September performance to 0.688 ($+0.089$), short of the 0.851 in-domain ceiling, because two months of data do not yet expose the new vocabulary fully. The operational implication is concrete: the retraining cadence should be set from the size of the monthly loss (about 0.10 here) together with the alarm timing of the monitors, and the procedure should retrain at the first cycle after an alarm rather than on a fixed calendar.
+\textbf{Recovery by retraining.} Retraining on July and August restores September performance to 0.688 ($+0.089$), short of the 0.851 in-domain ceiling, because two months of data do not yet expose the new vocabulary fully. The operational implication follows Corollary~\ref{cor:retrain}: the retraining cadence should be set from the size of the monthly loss (about 0.10 here), the re-termed mass and the alarm timing of the monitors, and the procedure should retrain at the first cycle after an alarm rather than on a fixed calendar.
 
 \begin{figure}[htbp]
 \centering
@@ -39,7 +39,7 @@ The monitors reacted differently. \textbf{Feature PSI} already reached 0.270 (al
 \label{fig:monitors}
 \end{figure}
 
-\textbf{Drift strength and binning sensitivity.} Table~\ref{tab:driftsens} varies the injected strength. Re-terming rates of 0.3, 0.7 and 1.0 produce losses of $-0.180$, $-0.295$ and $-0.417$, proportional to the injection. The same table shows that the PSI value depends on the number of bins: at a re-terming rate of 0.7, feature PSI is 0.069 with 5 bins, 0.129 with 10 and 0.200 with 20, so identical data move from ``stable'' to ``alarm''. Any PSI threshold must therefore be quoted together with its binning and reference distribution; this paper fixes 10 bins as the default.
+\textbf{Drift strength and binning sensitivity.} Table~\ref{tab:driftsens} varies the injected strength. Re-terming rates of 0.3, 0.7 and 1.0 produce losses of $-0.180$, $-0.295$ and $-0.417$, proportional to the injection as Proposition~\ref{prop:retern} requires. The same table shows that the PSI value depends on the number of bins: at a re-terming rate of 0.7, feature PSI is 0.069 with 5 bins, 0.129 with 10 and 0.200 with 20, so identical data move from ``stable'' to ``alarm''. Any PSI threshold must therefore be quoted together with its binning and reference distribution (Proposition~\ref{prop:psi}); this paper fixes 10 bins as the default and calibrates the verdict in Section~\ref{sec:calibrated}.
 
 \begin{table}[htbp]
 \centering
@@ -58,15 +58,37 @@ Re-terming rate & F1 month 1 & F1 month 3 & Change & PSI (5 bins) & PSI (10 / 20
 \label{tab:driftsens}
 \end{table}
 
-\subsection{Evidence-Linked Reporting and Factuality Auditing}
-The reporting module attaches a source URL and evidence spans to every classification and emits a structured report. The audit procedure is formalised along three axes: (i) \emph{source alignment}, where each summary sentence must map to at least one evidence span; (ii) \emph{claim verification}, through semantic equivalence and numeric or date consistency; and (iii) \emph{minimal human intervention}, where only low-confidence sentences enter the review queue. The drift statistic used above is the Population Stability Index,
-\begin{equation}
-\mathrm{PSI}=\sum_{b\in \mathcal{B}}\left(\hat{p}_b-\hat{q}_b\right)\ln\frac{\hat{p}_b}{\hat{q}_b},
-\label{eq:psi}
-\end{equation}
-where $\hat{p}_b$ and $\hat{q}_b$ are the bin ratios at the reference and current time points.
+\subsection{From Thresholds to Calibrated Verdicts}\label{sec:calibrated}
+Table~\ref{tab:psi} showed that the null distribution of PSI on this projection is not negligible: with 10 bins, two samples from the same month exceed the alert threshold in every draw. A fixed threshold therefore cannot be read as evidence of drift. We replace the threshold with a permutation test that holds the binnings, the sample sizes and the reference fixed. For a month $m$, the two samples are pooled and relabelled at random 500 times; the observed statistic is compared with the resulting null distribution, and the $p$-value is the share of permutations that reach or exceed it. The test controls the false-alarm rate for the configuration actually used, and it can be applied to any statistic, including the categorical predicted-label share.
 
-The audit implementation shipped in the repository inspects only sentence length and the presence of an evidence span. On the 301 test documents it produced 602 sentences, all judged ``ok''. To test whether that verdict detects real errors, three faults were injected (Table~\ref{tab:auditcontrol}); one of the three is caught. A sentence with no evidence at all is flagged, while a numeric contradiction and a short semantic falsehood pass.
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcc}
+\toprule
+Monitor & Month & PSI (observed / null p95) & permutation $p$ \\
+\midrule
+Feature (PC1), 10 bins & 2024-08 & 0.270 / 0.059 & 0.012 \\
+                        & 2024-09 & 0.129 / 0.056 & 0.018 \\
+Confidence, 10 bins     & 2024-08 & 0.076 / 0.091 & 0.110 \\
+                        & 2024-09 & 1.619 / 0.090 & $<0.002$ \\
+Predicted label share   & 2024-08 & 0.009 / 0.040 & 0.624 \\
+                        & 2024-09 & 0.074 / 0.039 & 0.002 \\
+\bottomrule
+\end{tabular}
+\caption{Permutation-calibrated monitors (500 permutations per cell). The null column is the 95th percentile of the permutation distribution, not a fixed threshold.}
+\label{tab:calibrated}
+\end{table}
+
+Three results follow (Table~\ref{tab:calibrated}). First, the early warning survives calibration: in August, before any measurable accuracy collapse, the input-side monitor is significant ($p=0.012$) while both output-side monitors are not ($p=0.110$ and $p=0.624$). The advantage of input-side monitoring is therefore not an artefact of a threshold chosen after the fact; it is a difference in sensitivity that the calibrated test reproduces. Second, the fixed threshold is wrong in both directions. At 5 bins the September statistic is 0.069, which the threshold calls ``stable'', whereas the calibrated test rejects ($p=0.002$); at 20 bins the same month gives 0.200, which the threshold calls ``alarm'', whereas the calibrated test does not reject ($p=0.254$). Third, the monitor ranking is stable across binnings: the feature monitor is significant for both months at 5 and 10 bins, while the confidence and label-share monitors separate August from September only in the calibrated analysis.
+
+The practical rule that follows is narrow and usable: a monitoring configuration should be specified as a triple (statistic, partition, reference), and its verdict should come from a calibrated test with the same sample sizes as the production window. Where a permutation test is too expensive, the calibration can be tabulated once per configuration, as in the null rows of Table~\ref{tab:psi}.
+
+\subsection{Evidence-Linked Reporting and Factuality Auditing}
+The reporting module attaches a source URL and evidence spans to every classification and emits a structured report. The audit procedure is formalised along three axes: (i) \emph{source alignment}, where each summary sentence must map to at least one evidence span; (ii) \emph{claim verification}, through semantic equivalence and numeric or date consistency; and (iii) \emph{minimal human intervention}, where only low-confidence sentences enter the review queue. The drift statistic used above is the Population Stability Index of Equation~\eqref{eq:psi}, where $\hat{p}_b$ and $\hat{q}_b$ are the bin ratios at the reference and current time points.
+
+The audit implementation shipped in the repository inspects only sentence length and the presence of an evidence span. On the 301 test documents it produced 602 sentences, all judged ``ok''. To test whether that verdict detects real errors, three faults were injected (Table~\ref{tab:auditcontrol}); one of the three is caught. A sentence with no evidence at all is flagged, while a numeric contradiction and a short semantic falsehood pass. Lemma~\ref{lem:audit} explains why the outcome is structural rather than accidental: a rule that sees only length and citation structure cannot separate two claims of equal length of which one is entailed and the other contradicts the evidence. We verified this directly with a length-matched pair of controls, as reported in Section~\ref{sec:theory-audit}.
 
 \begin{table}[htbp]
 \centering
@@ -85,7 +107,7 @@ Semantic falsehood (short false claim) & ok & no \\
 \label{tab:auditcontrol}
 \end{table}
 
-The result states a requirement rather than a result: length- and presence-based rules guarantee only formal alignment, and factuality requires semantic equivalence checking plus numeric and date comparison. Table~\ref{tab:error-matrix} turns this requirement into mitigation rules per error type, and Section~\ref{sec:limitations} lists their implementation as a priority.
+The result states a requirement rather than a result: length- and presence-based rules guarantee only formal alignment, and factuality requires semantic equivalence checking plus numeric and date comparison. Table~\ref{tab:error-matrix} turns this requirement into mitigation rules per error type, and Section~\ref{sec:limitations} lists their implementation as a priority. The resources of Section~\ref{sec:background} make the target concrete: claim-level entailment models trained on synthetic error instances reach competitive accuracy at low cost \citep{tang2024minicheck}, and word-level annotated hallucination corpora supply the supervision and the evaluation protocol \citep{niu2024ragtruth}. A configurable audit for this framework should therefore be evaluated with the same negative-control design used here, but with those models as the verifier.
 
 \begin{table}[htbp]
 \centering

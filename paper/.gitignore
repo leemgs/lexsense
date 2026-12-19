@@ -5,3 +5,10 @@ main.out
 build.log
 __pycache__/
 *.pyc
+lre/*.aux
+lre/*.log
+lre/*.out
+lre/*.blg
+lre/*.fls
+lre/*.fdb_latexmk
+lre/*.synctex.gz

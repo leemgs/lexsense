@@ -11,8 +11,8 @@ bash scripts/reproduce.sh
 
 이 스크립트가 하는 일:
 1. GovSense-1k v2 코퍼스를 easy/medium/hard 세 난이도로 재생성
-2. `experiments/run_all.py` 실행 → E1–E8 측정 → `paper/results/results.json`, `paper/results/RESULTS.md`, 그림 3종 갱신
-3. `pytest tests -q` (24개 테스트)
+2. `experiments/run_all.py` 실행 → E1–E10 측정 → `paper/results/results.json`, `paper/results/RESULTS.md`, 그림 3종 갱신
+3. `pytest tests -q` (29개 테스트)
 4. `paper/`에서 `tools/make_references.py`(APA 7th 목록 재생성) → `pdflatex ×2` → `title_page.tex` 빌드
 5. 검사: Overfull 0, 페이지 수, PDF 여백 초과 0(`tools/check_pdf.py`), 참고문헌 전수 검증(`tools/verify_refs.py`)
 
@@ -23,7 +23,7 @@ bash scripts/reproduce.sh
 | Python | 3.12.16 |
 | scikit-learn / numpy | 1.10.0 / 2.5.4 |
 | matplotlib | 3.11.2 |
-| TeX | pdfTeX 3.141592653 (TeX Live 2026), `elsarticle` 클래스 |
+| TeX | pdfTeX 3.141592653 (TeX Live 2026) — elsarticle 빌드(`main.tex`), Tectonic 0.15 — LRE 빌드(`lre/manuscript.tex`, `sn-jnl`) |
 | 실행 환경 | Linux 6.12, 단일 CPU 프로세스 |
 
 의존성은 `code/requirements.txt`에 고정되어 있다(`pandas, numpy, scikit-learn, python-dateutil, tqdm`, 테스트는 `pytest`).
@@ -53,6 +53,8 @@ bash scripts/reproduce.sh
 | E6 | 부트스트랩 신뢰구간, 명시/비명시 분해, 혼동 상위 쌍 | §4.4, Table 8 | `e6` |
 | E7 | 시드 5개 반복(평균±표준편차) | §4.4, Table 5 | `e7` |
 | E8 | 드리프트 강도(0.3/0.7/1.0) 및 PSI 구간(5/10/20) 민감도 | §5.1, Table 12 | `e8` |
+| E9 | 명제 검증: 살리언스 분해·상한, 재명명 분해(σ_eff, κ), PSI 세분화 단조성·null 보정, 레이블 분포 축약 | §3, Table 4–7 | `e9` |
+| E10 | 순열 검정(500회) 보정 모니터: 입력/신뢰도/예측 레이블 분포 + 구간별 고정 임계값 대조 | §5.2, Table 8 | `e10` |
 
 ## 5. 재현되지 않는 것 (명시)
 
