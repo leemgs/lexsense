@@ -122,7 +122,7 @@ Not applicable. The study used no human participants, no animal experiments and 
 Not applicable.
 
 \bmhead{Data availability}
-The benchmark generator, the reference implementation, the experiment scripts that produce every number in this paper, and the machine-readable result files are archived in the project repository at \url{https://github.com/leemgs/lexsense}. The corpus is regenerated deterministically from a seed with \texttt{python -m lexsense.ingest.generator\_govsense2 --out <dir> --difficulty <level>}, and all reported results are reproduced with \texttt{python experiments/run\_all.py}. The repository is private while the manuscript is under review and will be made public on acceptance, in line with the journal's request that described resources be available to readers.
+The benchmark generator, the reference implementation, the experiment scripts that produce every number in this paper, and the machine-readable result files are archived in the project repository at \url{https://github.com/leemgs/lexsense}. The corpus is regenerated deterministically from a seed with \texttt{python -m lexsense.ingest.generator\_govsense2 --out <dir> --difficulty <level>}, and all reported results are reproduced with \texttt{python experiments/run\_all.py}. The repository is private while the manuscript is under review --- reviewers and editors may obtain access on request to the corresponding author --- and will be made public on acceptance, in line with the journal's request that described resources be available to readers.
 
 \bmhead{Author contributions}
 Geunsik Lim: conceptualization, methodology, software, formal analysis, validation, investigation, data curation, visualization, writing -- original draft, writing -- review and editing.
