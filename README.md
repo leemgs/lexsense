@@ -53,6 +53,11 @@ The paper now contains a formal section (Propositions 1–4 and Lemma 1 with pro
 E10: permutation-calibrated monitors). `JOURNAL_SELECTION.md` records the 2026-12-18
 IP&M desk rejection, the Elsevier transfer suggestions and the ₩0 SCIE comparison.
 
+> **Submitted to Language Resources and Evaluation on 2026-12-19 09:51 KST** — Springer
+> Nature SNAPP Submission ID `27935d94-03c6-411d-9b31-11fed6c5e20c` (v1.0, article type
+> Research, subscription route, no APC). Status: technical check. Record and evidence:
+> [`submission_evidence/lre/SUBMISSION_STATE.md`](submission_evidence/lre/SUBMISSION_STATE.md).
+
 | File | Contents |
 |------|----------|
 | `main.tex` | Document class/packages, section assembly, declarations |
