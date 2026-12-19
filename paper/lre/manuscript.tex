@@ -537,7 +537,7 @@ TF-IDF word 1--2gram + complement naive Bayes & 0.837 \\
 \label{tab:ablation}
 \end{table}
 
-\textbf{Run time.} Training on 840 documents took about one second (0.87--1.00 s across runs) and inference took roughly 0.02--0.07 ms per document across three repetitions. Because timings depend on machine load (an earlier run measured 3.98 s and 0.081 ms), they should be read as an order of magnitude rather than an absolute value. These numbers describe the reference implementation in the experimental environment (Linux, Python 3.12) and exclude language-model calls and crawling; claims about processing latency are limited to this scope.
+\textbf{Run time.} Training on 840 documents took about one second (median 1.01 s in the committed run) and inference took roughly 0.05 ms per document (0.02--0.07 ms; medians of three repetitions). Because timings depend on machine load, and earlier runs of the same code measured between 0.87 and 3.98 s for training, they should be read as an order of magnitude rather than an absolute value. These numbers describe the reference implementation in the experimental environment (Linux, Python 3.12) and exclude language-model calls and crawling; claims about processing latency are limited to this scope.
 
 \section{Extended Evaluation: Drift, Monitors and Auditability}\label{sec:extended}
 \subsection{Concept Drift and Monitors}\label{sec:drift}

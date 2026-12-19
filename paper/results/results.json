@@ -348,10 +348,10 @@
   "e4": {
     "n_train": 840,
     "n_test": 301,
-    "fit_seconds_median": 2.51,
+    "fit_seconds_median": 1.01,
     "infer_ms_per_item_median": 0.054,
-    "infer_ms_per_item_min": 0.031,
-    "infer_ms_per_item_max": 0.055,
+    "infer_ms_per_item_min": 0.053,
+    "infer_ms_per_item_max": 0.068,
     "repeats": 3,
     "machine": {
       "platform": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
