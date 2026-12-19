@@ -48,6 +48,11 @@
 - `gog --readonly` Gmail(`leemgs@gmail.com`) 검색: 2026-12-19 09:55 KST 기준 LRE/SNAPP 접수 확인 메일은 아직 도착하지 않음.
 - 포털은 기술점검 관련 연락을 `geunsik.lim@samsung.com`으로 보낸다고 표시 → 확인 메일도 그 주소로 갈 가능성이 높음.
 
+## 사용자 안내 메일
+- 2026-12-19 10:14 KST, `leemgs@gmail.com` → `leemgs@gmail.com` 발송 완료 (Gmail messageId `1a28bdd759be23ce`, threadId `1a28bc9f49be10af`, 사용자 승인 카드 승인 후 발송).
+- 제목: `[LexSense] Language Resources and Evaluation 투고 완료 — Submission ID 27935d94-03c6-411d-9b31-11fed6c5e20c`
+- 첨부: `manuscript.pdf` (544,779 bytes), `cover_letter.pdf` (26,716 bytes). 본문에 저널·포털 URL, Submission ID, 로그인 수단(ORCID, 비밀번호는 앱 금고 `orcid.org` 확인 안내), 구독 경로 안내 포함.
+
 ## 남은 사용자 조치
 1. 심사 후 출판 단계에서 **Open Choice/Open Access를 선택하지 말고 구독(Subscription) 경로 유지** (Open Choice 선택 시 APC £2,590 / $3,590 / €2,890).
 2. 심사·진행 상황 열람은 포털 추적 URL에서 ORCID(`0000-0003-1845-7132`) 로그인으로 가능. 기술점검 연락은 `geunsik.lim@samsung.com` 메일함 확인.
